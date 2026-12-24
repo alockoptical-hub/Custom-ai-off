@@ -636,6 +636,8 @@
       .grid-bots { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#6366f1" />
 </head>
 <body>
 
@@ -1941,7 +1943,8 @@ User Question: ${query}`;
         '  <script id="app-main-script">',
         cleanScript,
         '  <\/script>',
-        '</body>',
+        '<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js");}</script>
+</body>',
         '</html>'
       ].join('\n');
 
