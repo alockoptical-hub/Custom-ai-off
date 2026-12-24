@@ -1943,8 +1943,7 @@ User Question: ${query}`;
         '  <script id="app-main-script">',
         cleanScript,
         '  <\/script>',
-        '<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js");}</script>
-</body>',
+        '</body>',
         '</html>'
       ].join('\n');
 
@@ -2254,5 +2253,6 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
     }
   
   </script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js");}</script>
 </body>
 </html>
