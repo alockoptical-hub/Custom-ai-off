@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Auto-Train AI Studio (Offline + Online Hybrid)</title>
+  <title>Auto-Train AI Studio Ultra (Mini-Brain + Q&A Factory + Self-Learning)</title>
   <style id="app-main-style">
     :root {
       --bg: #0b1120;
@@ -46,6 +46,44 @@
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .hidden { display: none !important; }
+
+    /* Mini-Brain, Q&A Factory & Correction Modal */
+    .thought-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.32);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-bottom: 6px;
+    }
+    .factory-box {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px dashed rgba(99, 102, 241, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .teach-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .teach-modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
 
     /* Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -636,8 +674,6 @@
       .grid-bots { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#6366f1" />
 </head>
 <body>
 
@@ -747,10 +783,28 @@
               <div id="staged-files-list" class="space-y" style="gap:6px;margin-top:10px;"></div>
             </div>
 
+            <!-- ⚡ AI Q&A Factory + 1-Tap Master Brain -->
+            <div class="factory-box space-y" style="gap:8px;">
+              <div class="flex-between" style="flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:13px;color:#c7d2fe;">⚡ AI Q&amp;A Factory &amp; માસ્ટર મગજ લોડર</strong>
+                <button id="btn-load-master-brain" type="button" class="btn btn-sm btn-emerald" style="font-size:11.5px;">🧠 30-વિષય માસ્ટર ડેટા લોડ કરો</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;">
+                <input id="qa-factory-topic" type="text" class="input" placeholder="કોઈપણ વિષય લખો (દા.ત., મનુષ્યનું માઇન્ડ, વ્યાકરણ, દુકાન)..." style="margin:0;" />
+                <select id="qa-factory-count" class="select" style="width:auto;margin:0;">
+                  <option value="10">10 Q&amp;A</option>
+                  <option value="20" selected>20 Q&amp;A</option>
+                  <option value="40">40 Q&amp;A</option>
+                </select>
+                <button id="btn-qa-factory-run" type="button" class="btn btn-sm btn-primary" style="white-space:nowrap;">⚡ બનાવો</button>
+              </div>
+              <div id="qa-factory-status" class="muted" style="font-size:11.5px;">કોઈપણ વિષય નાખીને '⚡ બનાવો' દબાવો (Settings માં Gemini Key હોય તો AI થી, નહિતર ઓફલાઇન ટેમ્પલેટ બનશે).</div>
+            </div>
+
             <div>
               <div class="flex-between" style="margin-bottom:6px;">
                 <label for="input-raw-text" class="field-label" style="margin:0;">અથવા સીધો ડેટા / નોટ્સ પેસ્ટ કરો (Paste Text)</label>
-                <span id="raw-text-count" class="muted">0 અક્ષરો</span>
+                <span id="raw-text-count" class="muted" style="color:#6ee7b7;font-weight:600;">0 પ્રશ્ન-જવાબ • 0 અક્ષરો</span>
               </div>
               <textarea id="input-raw-text" class="textarea" placeholder="અહીં તમારા વિષયની માહિતી, FAQ, પુસ્તકનો સાર અથવા નોટ્સ ગુજરાતી કે અંગ્રેજીમાં લખો અથવા પેસ્ટ કરો..."></textarea>
             </div>
@@ -892,6 +946,27 @@
           <div class="panel"><div class="muted">વેક્ટર Tokens</div><div id="stat-vocab" style="font-size:21px;font-weight:700;color:#fbbf24;margin-top:4px;">0</div></div>
         </div>
 
+        <!-- 🎭 Custom Bot Instruction (Per-Bot Personality) -->
+        <div class="panel space-y">
+          <div class="flex-between">
+            <h3 style="font-size:14px;font-weight:700;color:#c7d2fe;">🎭 ચાલુ બોટનું વ્યક્તિત્વ / કસ્ટમ સૂચના (Custom Instruction)</h3>
+            <button id="btn-save-bot-instruction" type="button" class="btn btn-sm btn-emerald">✅ સૂચના સેવ કરો</button>
+          </div>
+          <textarea id="kb-bot-instruction" class="textarea" style="min-height:70px;" placeholder="દા.ત., હંમેશા મિત્રવત અને શુદ્ધ ગુજરાતીમાં ટૂંકો જવાબ આપો. ઉપદેશ ન આપો અને અંતે એક સહજ પ્રશ્ન પૂછો."></textarea>
+        </div>
+
+        <!-- 🧠 Learned Memory Manager -->
+        <div class="panel space-y">
+          <div class="flex-between" style="flex-wrap:wrap;gap:8px;">
+            <h3 style="font-size:14px;font-weight:700;color:#6ee7b7;">🧠 કાયમી યાદશક્તિ મેનેજર (Learned Memories)</h3>
+            <div class="flex-row" style="gap:8px;">
+              <span id="kb-mem-count" class="badge badge-emerald">0 યાદ</span>
+              <button id="btn-add-new-memory" type="button" class="btn btn-sm btn-primary">+ નવી યાદ ઉમેરો</button>
+            </div>
+          </div>
+          <div id="kb-memories-list" class="space-y" style="gap:8px;max-height:280px;overflow-y:auto;"></div>
+        </div>
+
         <div class="panel space-y">
           <div class="flex-between">
             <h3 style="font-size:14px;font-weight:700;">ઇન્ડેક્સ થયેલા Chunks તપાસો</h3>
@@ -916,11 +991,31 @@
                 <input id="input-gemini-key" type="password" class="input" placeholder="AIzaSy...">
               </div>
               <div>
-                <label for="select-gemini-model" class="field-label">Gemini Model</label>
+                <div class="flex-between" style="margin-bottom:5px;gap:8px;">
+                  <label for="select-gemini-model" class="field-label" style="margin-bottom:0;">Gemini Model (લેટેસ્ટ ચાલુ મોડેલ્સ)</label>
+                  <button id="btn-fetch-models" type="button" class="btn btn-sm btn-secondary" style="padding:3px 9px;font-size:11px;">🔄 લાઇવ મોડેલ્સ લોડ કરો</button>
+                </div>
                 <select id="select-gemini-model" class="select">
-                  <option value="gemini-2.5-flash">gemini-2.5-flash (ઝડપી અને શ્રેષ્ઠ)</option>
-                  <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                  <optgroup label="⚡ Gemini 3 (ફ્રી &amp; ઝડપી — શ્રેષ્ઠ)">
+                    <option value="gemini-3.8-flash">gemini-3.8-flash (સૌથી નવું &amp; સ્માર્ટ Flash)</option>
+                    <option value="gemini-3.6-flash">gemini-3.6-flash (Stable Flash)</option>
+                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (સુપર ફાસ્ટ Lite)</option>
+                    <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (હલકું &amp; ઝડપી)</option>
+                    <option value="gemini-3-flash-preview">gemini-3-flash-preview (Preview Flash)</option>
+                    <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Pro Reasoning)</option>
+                    <option value="gemini-flash-latest">gemini-flash-latest (ઓટો-લેટેસ્ટ Flash)</option>
+                  </optgroup>
+                  <optgroup label="🚀 Gemini 4 (એડવાન્સ / Paid Tier)">
+                    <option value="gemini-4-carbon">gemini-4-carbon (સૌથી પાવરફુલ Reasoning)</option>
+                    <option value="gemini-4-neon">gemini-4-neon</option>
+                    <option value="gemini-helium">gemini-helium</option>
+                    <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+                  </optgroup>
                 </select>
+                <div style="margin-top:8px;">
+                  <label for="input-custom-gemini-model" class="field-label" style="font-size:11px;">અથવા Custom Model ID લખો (વૈકલ્પિક — ખાલી રાખો તો ઉપરનું મોડેલ ચાલશે)</label>
+                  <input id="input-custom-gemini-model" type="text" class="input" style="padding:7px 10px;font-size:12px;" placeholder="દા.ત. gemini-3.8-flash અથવા કોઈપણ નવું Model ID">
+                </div>
               </div>
             </div>
 
@@ -1008,6 +1103,29 @@
   
 
 
+  <!-- 🧠 Correction & Self-Learning Modal -->
+  <div id="teach-modal" class="teach-modal-backdrop hidden">
+    <div class="teach-modal-card space-y" style="gap:10px;">
+      <div class="flex-between">
+        <h3 style="font-size:15px;font-weight:700;color:#6ee7b7;">🧠 ભૂલ સુધારો &amp; કાયમ યાદ રાખો</h3>
+        <button id="teach-cancel-x" type="button" class="btn btn-sm btn-secondary">✕</button>
+      </div>
+      <p class="muted" style="font-size:12px;">સાચો જવાબ સેવ કરતા જ આ બોટ તરત રી-ટ્રેન થઈ જશે અને આગલી વાર આ જ પ્રશ્નનો સાચો જવાબ આપશે.</p>
+      <div>
+        <label for="teach-question-input" class="field-label">પ્રશ્ન (Question)</label>
+        <input id="teach-question-input" type="text" class="input" />
+      </div>
+      <div>
+        <label for="teach-answer-input" class="field-label">સાચો જવાબ (Correct Answer)</label>
+        <textarea id="teach-answer-input" class="textarea" style="min-height:96px;" placeholder="અહીં સાચો અને સ્પષ્ટ જવાબ લખો..."></textarea>
+      </div>
+      <div class="flex-row" style="justify-content:flex-end;gap:8px;">
+        <button id="teach-cancel-btn" type="button" class="btn btn-secondary">રદ કરો</button>
+        <button id="teach-save-btn" type="button" class="btn btn-emerald">✅ કાયમ યાદ રાખો</button>
+      </div>
+    </div>
+  </div>
+
   <script id="app-main-script">
 
     // Immediately hide JS warning banner
@@ -1061,7 +1179,8 @@ EMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિ�
     const DEFAULT_SETTINGS = {
       mode: 'local', // 'local' (Offline) | 'gemini' (Online)
       geminiKey: '',
-      geminiModel: 'gemini-2.5-flash',
+      geminiModel: 'gemini-3.8-flash',
+      customGeminiModel: '',
       chunkSize: 380,
       topK: 3,
       autoSpeak: true,
@@ -1070,6 +1189,14 @@ EMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિ�
     };
 
     let settings = Object.assign({}, DEFAULT_SETTINGS, safeGetStorage(SETTINGS_KEY, {}));
+    if (settings.geminiModel === 'gemini-2.5-flash' || settings.geminiModel === 'gemini-2.0-flash') {
+      settings.geminiModel = 'gemini-3.8-flash';
+    }
+    function getActiveGeminiModel() {
+      const custom = (settings.customGeminiModel || '').trim();
+      if (custom) return custom;
+      return (settings.geminiModel || 'gemini-3.8-flash').trim();
+    }
     let bots = safeGetStorage(STORAGE_KEY, null);
     let activeBotId = null;
     let currentTab = 'upload';
@@ -1174,6 +1301,32 @@ EMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિ�
       return tokens;
     }
 
+    function countQABlocks(text) {
+      const cleaned = cleanText(text || '');
+      if (!cleaned) return { qaCount: 0, paraCount: 0 };
+      const qaMatches = cleaned.match(/પ્રશ્ન:/g) || [];
+      const paras = cleaned.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+      return { qaCount: qaMatches.length, paraCount: paras.length };
+    }
+
+    function updateRawTextStats() {
+      const rawEl = document.getElementById('input-raw-text');
+      const countEl = document.getElementById('raw-text-count');
+      if (!rawEl || !countEl) return;
+      const val = rawEl.value || '';
+      if (!val.trim()) {
+        countEl.textContent = '0 પ્રશ્ન-જવાબ • 0 અક્ષરો';
+        return;
+      }
+      const { qaCount, paraCount } = countQABlocks(val);
+      const estChunks = qaCount > 0 ? qaCount : Math.max(1, chunkDocument(val, 'preview', settings.chunkSize || 380).length);
+      if (qaCount > 0) {
+        countEl.textContent = `📌 ${qaCount} પ્રશ્ન-જવાબ (${estChunks} Chunks ટ્રેન થશે) • ${val.length.toLocaleString()} અક્ષરો`;
+      } else {
+        countEl.textContent = `📄 ${paraCount} ફકરા (~${estChunks} Chunks ટ્રેન થશે) • ${val.length.toLocaleString()} અક્ષરો`;
+      }
+    }
+
     function chunkDocument(text, sourceName, maxLen) {
       const cleaned = cleanText(text);
       if (!cleaned) return [];
@@ -1191,6 +1344,12 @@ EMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિ�
       }
 
       for (const para of paragraphs) {
+        // Keep complete Q&A blocks intact as 1 ultra-accurate chunk!
+        if (/પ્રશ્ન:/.test(para) && /જવાબ:/.test(para)) {
+          if (buffer) flush();
+          chunks.push({ id: 'chk_' + Math.random().toString(36).slice(2, 9), source: sourceName, text: para, tokens: tokenize(para) });
+          continue;
+        }
         if ((buffer.length + para.length + 2) <= target) {
           buffer = buffer ? buffer + '\n' + para : para;
         } else {
@@ -1262,9 +1421,116 @@ EMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિ�
       return suggestions;
     }
 
+    // ==================== OFFLINE MINI-BRAIN ENGINE (N-GRAM + CONCEPTS + EMOTION + SELF-LEARNING) ====================
+    const MASTER_GUJARATI_KNOWLEDGE = "વિષય: સામાન્ય વાતચીત અને અભિવાદન (હેલો, નમસ્તે, કેમ છો, મૂડ)\nપ્રશ્ન: હેલો, હાય, નમસ્તે, કેમ છો? તમે કોણ છો અને શું મદદ કરી શકો?\nજવાબ: નમસ્તે! હું તમારો ગુજરાતી AI મિત્ર અને માર્ગદર્શક છું. હું તમારી સાથે સામાન્ય રોજિંદી વાતચીત કરી શકું છું અને મનુષ્યનું મન, તણાવ, સંબંધો, પૈસા, અભ્યાસ, શુદ્ધ ગુજરાતી વ્યાકરણ, આરોગ્ય, ડિજિટલ સુરક્ષા તથા આધ્યાત્મિક શાંતિ જેવા દરેક વિષય પર સરળ અને વ્યવહારિક મદદ આપી શકું છું. આજે તમે કયા વિષય પર વાત કરવા માંગો છો?\n\nવિષય: ઉદાસી, કંટાળો અને મૂડ ઓફ (Low Mood, Sadness, Tired)\nપ્રશ્ન: આજે બહુ કંટાળો આવે છે, મૂડ નથી, મન ભારે લાગે છે અથવા ઉદાસ છું શું કરું?\nજવાબ: ક્યારેક કોઈ મોટા કારણ વગર પણ મન થાકી જાય કે ભારે લાગે એ સાવ સ્વાભાવિક છે. અત્યારે પોતાની જાત પર દબાણ ન કરો. પહેલાં એક ગ્લાસ પાણી પીઓ, ૨ મિનિટ આંખ બંધ કરીને ઊંડા શ્વાસ લો અને ૫ મિનિટ ખુલ્લી હવામાં ચાલી આવો. જો કોઈ ખાસ વાત મનમાં ચાલતી હોય તો તે લખી નાખો અથવા કોઈ વિશ્વાસુ વ્યક્તિ સાથે શેર કરો—બોલવાથી મન તરત હળવું થાય છે.\n\nવિષય: મનુષ્યનું માઇન્ડ અને મગજના મુખ્ય ભાગો (How Human Mind Works)\nપ્રશ્ન: મનુષ્યનું મગજ અને માઇન્ડ કઈ રીતે કામ કરે છે? મગજના મુખ્ય ભાગો કયા છે?\nજવાબ: મનુષ્યનું મગજ લગભગ 86 અબજ ન્યુરોન્સનું બનેલું છે, જેનું મુખ્ય કામ ઊર્જા બચાવીને જીવિત રહેવું અને ભવિષ્યની આગાહી કરવી છે. Prefrontal Cortex તર્ક, આયોજન અને ગુસ્સા પર નિયંત્રણ રાખે છે. Amygdala ભય, ગુસ્સો અને તાત્કાલિક ભાવનાત્મક પ્રતિક્રિયા (Fight, Flight, Freeze, Fawn) આપે છે. Hippocampus નવી યાદો બનાવે છે. Basal Ganglia રોજિંદી આદતો ચલાવે છે. Insula શરીરના આંતરિક સંકેતો અને સહાનુભૂતિ (Empathy) અનુભવે છે.\n\nવિષય: વિચારવાની બે પ્રણાલીઓ (System 1 vs System 2) અને મનના ૩ સ્તર\nપ્રશ્ન: મન કેટલા સ્તરે કામ કરે છે? System 1 અને System 2 શું છે?\nજવાબ: મનોવૈજ્ઞાનિક Daniel Kahneman મુજબ મન બે રીતે વિચારે છે: System 1 અત્યંત ઝડપી, ઓટોમેટિક અને ઓછી ઊર્જા વાપરનારું છે, પણ તેમાં ભૂલ (Bias) થઈ શકે છે. System 2 ધીમું, સભાન અને તાર્કિક છે, જે જટિલ નિર્ણયો અને ગણિત માટે વપરાય છે. મનના ૩ સ્તર છે: ચેતન મન (હાલના વિચાર અને ધ્યાન), અવચેતન મન (યાદો, આદતો અને માન્યતાઓ), અને ઊંડું અચેતન મન (મૂળભૂત વૃત્તિઓ અને દબાયેલી લાગણીઓ).\n\nવિષય: ઓવરથિંકિંગ અને તણાવ (Overthinking & Stress Relief)\nપ્રશ્ન: મારું મગજ આખો દિવસ ચાલ્યા જ કરે છે, બહુ ટેન્શન અને ઓવરથિંકિંગ થાય છે શું કરું?\nજવાબ: જ્યારે મગજનું Amygdala કોઈ વાતને જોખમ માને છે ત્યારે એક જ વિચાર વારંવાર ફરે છે. ઓવરથિંકિંગ રોકવાના ૩ સરળ ઉપાયો: (૧) મનમાં ફરતા વિચારને કાગળ પર ૨ લાઇનમાં લખી નાખો—લખવાથી તાર્કિક મગજ (Prefrontal Cortex) ચાલુ થાય છે અને ગભરાટ ઘટે છે. (૨) 4-4-4 શ્વાસની રીત કરો: ૪ સેકન્ડ શ્વાસ અંદર, ૪ સેકન્ડ રોકો, ૪ સેકન્ડ બહાર. (૩) જે તમારા હાથમાં છે તેનું ૧ નાનું પગલું નક્કી કરો અને બાકીની ચિંતા અત્યારે છોડી દો.\n\nવિષય: આદતનું ચક્ર, મોબાઈલની લત અને આળસ (Habit Loop & Procrastination)\nપ્રશ્ન: ખરાબ આદત કે મોબાઈલની લત કેવી રીતે છોડવી? સારી આદત કેવી રીતે પાડવી?\nજવાબ: દરેક આદત ૪ પગથિયાંના ચક્ર (Habit Loop) થી ચાલે છે: Cue (સંકેત), Craving (તલબ), Response (ક્રિયા), અને Reward (ડોપામાઈન/રાહત). આદત માત્ર ઇચ્છાશક્તિથી નથી બદલાતી, પણ વાતાવરણ બદલવાથી બદલાય છે. ખરાબ આદતને અઘરી બનાવો (ફોનની બિનજરૂરી નોટિફિકેશન બંધ કરો, સૂતી વખતે ફોન દૂર મૂકો) અને સારી આદતને સાવ નાની બનાવો (રોજ માત્ર ૨ મિનિટ વાંચવું કે ૫ મિનિટ ચાલવું).\n\nવિષય: મગજના રસાયણો (Brain Chemistry — Dopamine, Serotonin, Cortisol)\nપ્રશ્ન: Dopamine, Serotonin, Oxytocin અને Cortisol શું છે? તે વર્તન પર કેવી અસર કરે છે?\nજવાબ: Dopamine પ્રેરણા અને લક્ષ્ય તરફ ખેંચાણ આપે છે, પણ અતિશય રીલ્સ કે વ્યસનથી તે અસંતુલિત થાય છે. Serotonin મૂડ સ્થિરતા અને આત્મવિશ્વાસ આપે છે, જે સવારના તડકા અને કસરતથી વધે છે. Oxytocin પ્રેમ, વિશ્વાસ અને સંબંધો મજબૂત બનાવે છે. Endorphins કસરત અને હાસ્યથી કુદરતી આનંદ આપે છે. Cortisol તણાવનું હોર્મોન છે, જે ઊંઘ અને ધ્યાનથી સંતુલિત રહે છે.\n\nવિષય: કોગ્નિટિવ બાયસ અને માનસિક શોર્ટકટ્સ (Cognitive Biases)\nપ્રશ્ન: Cognitive Bias એટલે શું? માણસ વિચારવામાં કઈ સામાન્ય ભૂલો કરે છે?\nજવાબ: મગજ ઊર્જા બચાવવા શોર્ટકટ્સ વાપરે છે જેને Cognitive Biases કહે છે. Confirmation Bias એટલે માત્ર પોતાની માન્યતા સાચી પડે તેવી જ માહિતી માનવી. Loss Aversion એટલે ફાયદાના આનંદ કરતાં નુકસાનનું દુઃખ વધુ લાગવું. Sunk Cost Fallacy એટલે પહેલા ખર્ચેલા પૈસા કે સમયને લીધે ખોટું કામ ચાલુ રાખવું. Negativity Bias એટલે ૧૦ વખાણ ભૂલીને ૧ ટીકા યાદ રાખવી. Bandwagon Effect એટલે બીજા બધા કરે છે એટલે વિચાર્યા વગર પાછળ દોડવું.\n\nવિષય: વ્યક્તિત્વના પાંચ પરિમાણો (OCEAN Personality Model) અને મેમરી\nપ્રશ્ન: માણસનો સ્વભાવ અને વ્યક્તિત્વ કેવી રીતે સમજવું? OCEAN મોડલ શું છે?\nજવાબ: મનોવિજ્ઞાનમાં વ્યક્તિત્વ માપવાનું સૌથી સ્વીકૃત મોડલ OCEAN (Big Five) છે: Openness (નવા વિચારો અને સર્જનાત્મકતા), Conscientiousness (શિસ્ત અને સમયપાલન), Extraversion (સામાજિકતા vs અંતર્મુખી Introvert), Agreeableness (દયા, સહકાર અને વિશ્વાસ), અને Neuroticism (તણાવ પ્રત્યેની સંવેદનશીલતા). આ સમજવાથી આપણે બીજાને જજ કરવાને બદલે તેમના સ્વભાવને સ્વીકારી શકીએ છીએ. મગજમાં મેમરી ૩ પ્રકારની હોય છે: Sensory Memory, Working Memory અને Long-Term Memory.\n\nવિષય: ગુસ્સા પર નિયંત્રણ (Anger Management)\nપ્રશ્ન: મને બહુ જલ્દી ગુસ્સો આવી જાય છે, ગુસ્સા પર કાબૂ કેવી રીતે રાખવો?\nજવાબ: ગુસ્સાને દબાવવાને બદલે '10-Second Pause & Label' ટેકનિક વાપરો. ગુસ્સો આવે કે તરત ૧૦ સેકન્ડ કંઈ બોલ્યા વગર ૩ ઊંડા શ્વાસ લો, પાણી પીઓ અને મનમાં 'હું ગુસ્સે છું' ને બદલે બોલો—'અત્યારે મારા મનમાં ગુસ્સો આવ્યો છે.' લાગણીને નામ આપવાથી Prefrontal Cortex સક્રિય થાય છે, Amygdala શાંત પડે છે અને તમે કઠોર શબ્દો બોલતા અટકી જાઓ છો.\n\nવિષય: ગુજરાતી ભાષા અને વર્ણમાળા (Gujarati Script, Vowels, Consonants)\nપ્રશ્ન: ગુજરાતી ભાષા સાવ શરૂઆતથી કેવી રીતે શીખવી? સ્વર, વ્યંજન અને બારાખડી શું છે?\nજવાબ: ગુજરાતી લિપિ દેવનાગરી પરિવારની છે અને ડાબેથી જમણે લખાય છે; તેમાં જેવું બોલાય છે તેવું જ લખાય છે. ગુજરાતીમાં ૧૩ સ્વર (અ, આ, ઇ, ઈ, ઉ, ઊ, ઋ, એ, ઐ, ઓ, ઔ, અં, અઃ) અને ૩૪ વ્યંજન (ક થી જ્ઞ) છે. દરેક વ્યંજન સાથે સ્વરની માત્રા જોડવાથી બારાખડી (ક, કા, કિ, કી, કુ, કૂ, કે, કૈ, કો, કૌ, કં, કઃ) બને છે. બે વ્યંજન વચ્ચે સ્વર ન હોય ત્યારે જોડાક્ષર બને છે (જેમ કે પ્ર, ક્ત, દ્ય, શ્વ).\n\nવિષય: ગુજરાતી શબ્દ-ભેદ (Parts of Speech — સંજ્ઞા, સર્વનામ, વિશેષણ, નિપાત)\nપ્રશ્ન: ગુજરાતી વ્યાકરણમાં સંજ્ઞા, સર્વનામ, વિશેષણ, ક્રિયાપદ અને નિપાત શું છે?\nજવાબ: સંજ્ઞા (નામ) એટલે વ્યક્તિ, વસ્તુ, સ્થળ કે લાગણીનું નામ (જાતિવાચક, વ્યક્તિવાચક, સમૂહવાચક, દ્રવ્યવાચક, ભાવવાચક). સર્વનામ નામની જગ્યાએ વપરાય છે (હું, તમે, તે, આ, કોણ, જે-તે). વિશેષણ નામના અર્થમાં વધારો કરે છે (સારો, લાલ, પાંચ, થોડું). ક્રિયાપદ વાક્યના અંતે ક્રિયા બતાવે છે (સકર્મક અને અકર્મક). નિપાત (જ, તો, પણ, માત્ર, ફક્ત) ચોક્કસ શબ્દ પર ભાર મૂકે છે, જેમ કે 'હું જ સુરત જઈશ' અને 'હું સુરત જ જઈશ'.\n\nવિષય: ગુજરાતી લિંગ, વચન અને વિભક્તિ (Gender, Number, Case)\nપ્રશ્ન: ગુજરાતીમાં લિંગ (પુલ્લિંગ, સ્ત્રીલિંગ, નપુંસકલિંગ), વચન અને વિભક્તિ કેવી રીતે ઓળખવા?\nજવાબ: લિંગ ઓળખવાની સૌથી સહેલી ચાવી છે 'કેવો, કેવી, કેવું' પૂછવું: કેવો (પુલ્લિંગ — છોકરો, પંખો), કેવી (સ્ત્રીલિંગ — નદી, ગાડી), કેવું (નપુંસકલિંગ — પુસ્તક, ઘર, પાણી). વચન બે છે: એકવચન અને બહુવચન (છોકરો થી છોકરા, છોકરી થી છોકરીઓ, છોકરું થી છોકરાં). વિભક્તિ ૮ છે: કર્તા (-એ), કર્મ (-ને), કરણ (-થી/વડે), સંપ્રદાન (-માટે), અપાદાન (-માંથી), સંબંધ (-નો/ની/નું/ના), અધિકરણ (-માં/પર) અને સંબોધન (હે!).\n\nવિષય: ગુજરાતી કાળ, વાક્યરચના અને 'હું થી મેં' નો નિયમ (Tenses & SOV)\nપ્રશ્ન: ગુજરાતીમાં કાળ કેટલા છે? 'હું' ની જગ્યાએ 'મેં' ક્યારે વપરાય?\nજવાબ: ગુજરાતી વાક્યરચના SOV (કર્તા + કર્મ + ક્રિયાપદ) હોય છે, જેમ કે 'હું પુસ્તક વાંચું છું'. મુખ્ય ૩ કાળ છે: વર્તમાનકાળ (હું લખું છું), ભૂતકાળ (મેં લખ્યું), અને ભવિષ્યકાળ (હું લખીશ). ખાસ નિયમ: જ્યારે વાક્ય સકર્મક ભૂતકાળ કે પૂર્ણ વર્તમાનકાળમાં હોય ત્યારે 'હું' નું 'મેં' અને 'તે' નું 'તેણે' થાય છે (દા.ત., મેં કેરી ખાધી). અકર્મક ક્રિયામાં 'હું' જ રહે છે (દા.ત., હું સુરત ગયો).\n\nવિષય: ગુજરાતી સંધિ, સમાસ અને કૃદંત (Sandhi, Samas, Krudant)\nપ્રશ્ન: ગુજરાતી વ્યાકરણમાં સંધિ, સમાસ અને કૃદંતના પ્રકારો સમજાવો.\nજવાબ: બે વર્ણોના મેળાપને સંધિ કહે છે (સ્વર, વ્યંજન, વિસર્ગ — જેમ કે વિદ્યા + આલય = વિદ્યાલય, સત્ + આચાર = સદાચાર). બે કે વધુ શબ્દો મળી એક શબ્દ બને તેને સમાસ કહે છે: દ્વંદ્વ (માતા-પિતા), તત્પુરુષ (દેશસેવા), કર્મધારય (મહાદેવ), દ્વિગુ (નવરાત્રિ — પહેલો શબ્દ સંખ્યા), મધ્યમપદલોપી (આગગાડી), ઉપપદ (સત્યવાદી), બહુવ્રીહિ (દશાનન — ત્રીજો અર્થ), અવ્યયીભાવ (યથાશક્તિ). કૃદંત એટલે ક્રિયાપદ પરથી બનેલા વિશેષણ/નામ (દોડતો, વાંચેલું, આવનાર, જમીને).\n\nવિષય: ગુજરાતી સાર્થ જોડણીના ૫ સુવર્ણ નિયમો અને અલંકાર (Spelling & Alankar)\nપ્રશ્ન: ગુજરાતી જોડણીમાં હ્રસ્વ 'િ' અને દીર્ઘ 'ી' ની ભૂલ ન થાય તેના નિયમો શું છે? અલંકાર શું છે?\nજવાબ: જોડણીના ૫ સુવર્ણ નિયમો: (૧) એકાક્ષરી શબ્દ હંમેશા દીર્ઘ (ઘી, સ્ત્રી, બી). (૨) છેડે આવતો 'ઈ' સામાન્ય રીતે દીર્ઘ (નદી, પાણી, ગાડી; અપવાદ: કવિ, મુનિ, રવિ). (૩) બે અક્ષરમાં જોડાક્ષર વગર પહેલો દીર્ઘ (દૂધ, ફૂલ, ગીત) અને જોડાક્ષર હોય તો હ્રસ્વ (બુદ્ધિ, શુદ્ધ). (૪) ત્રણ+ અક્ષરમાં પહેલો સામાન્ય રીતે હ્રસ્વ (દિવસ, દિવાળી, મંદિર, વિમાન). (૫) 'ય' પહેલાં હંમેશા હ્રસ્વ 'િ' (પ્રિય, નિયમ, દરિયો). અલંકાર ભાષાને સુંદર બનાવે છે: વર્ણાનુપ્રાસ, ઉપમા (જેવું/સમાન), રૂપક (એક જ માની લેવું), ઉત્પ્રેક્ષા (જાણે/રખે), વ્યતિરેક, શ્લેષ (એક શબ્દના બે અર્થ) અને અતિશયોક્તિ.\n\nવિષય: આધ્યાત્મિક મનોવિજ્ઞાન અને સાચું આધ્યાત્મ (Spirituality vs Religion)\nપ્રશ્ન: આધ્યાત્મ એટલે શું? શું આધ્યાત્મ માટે ધર્મ, પૂજાપાઠ કે સંસાર છોડવો જરૂરી છે?\nજવાબ: ધર્મ એ બાહ્ય પરંપરા અને રીતિરિવાજ છે, જ્યારે આધ્યાત્મ એટલે 'હું કોણ છું, મારું મન કેવી રીતે કામ કરે છે અને અંદરથી શાંત કેવી રીતે રહેવું' તેની આંતરિક ખોજ. સાચું આધ્યાત્મ અંદરનું વિજ્ઞાન છે—તેના માટે પૈસા, પરિવાર કે કામ છોડવાની બિલકુલ જરૂર નથી. ઊલટું શાંત મનથી તમે જીવન અને કામમાં વધુ સારા નિર્ણયો લઈ શકો છો; ફરક એટલો પડે છે કે પૈસા તમારા માલિક નહીં પણ સાધન બની જાય છે.\n\nવિષય: ધ્યાન (Meditation) કેવી રીતે કરવું અને વિચારો આવે તો શું કરવું\nપ્રશ્ન: હું ધ્યાન કરવા બેસું છું ત્યારે મન બહુ ભટકે છે અને વિચારો આવે છે, સાચી રીતે ધ્યાન કેવી રીતે કરવું?\nજવાબ: ધ્યાનમાં વિચારો દેખાય તેનો અર્થ એ છે કે તમારું ધ્યાન સાચી દિશામાં શરૂ થઈ ગયું છે—જેમ અંધારા રૂમમાં લાઈટ ચાલુ કરીએ ત્યારે જ ધૂળ દેખાય છે. ધ્યાન એટલે વિચારોને બળજબરીથી રોકવા નહીં, પણ તેમને આકાશમાં જતા વાદળની જેમ સાક્ષીભાવથી જોવા. શરૂઆત માટે રોજ માત્ર ૨–૩ મિનિટ સીધા બેસીને આંખ બંધ કરી શ્વાસ અંદર-બહાર જાય તેને જુઓ; મન ભટકે તો હસીને ફરી શ્વાસ પર પાછા આવી જાઓ.\n\nવિષય: અહંકાર (Ego), કર્મનો સિદ્ધાંત (Karma) અને અપેક્ષાની પીડા\nપ્રશ્ન: અહંકાર (Ego) શું છે? કર્મનો સિદ્ધાંત કેવી રીતે કામ કરે છે? બધું હોવા છતાં ખાલીપો કેમ લાગે છે?\nજવાબ: અહંકાર એટલે માત્ર ઘમંડ નહીં, પણ પદ-પૈસા-નામની બનાવેલી કાલ્પનિક છબીને જ પોતે માની લેવી; જ્યારે તેના પર ઘસરકો વાગે ત્યારે ગુસ્સો કે દુઃખ થાય છે. કર્મનો સિદ્ધાંત એટલે 'કારણ અને પરિણામ'—તમે જેવા વિચારો, શબ્દો અને આદતોનું વાવેતર કરો છો તેવું જ ફળ અને માનસિક સ્થિતિ પાછા મળે છે. બાહ્ય સુવિધાઓ શરીરને આરામ આપે છે, પણ આંતરિક ખાલીપો માત્ર વર્તમાનમાં જીવવાથી, કૃતજ્ઞતા (Gratitude) અને અપેક્ષા વગરની સેવાથી જ ભરાય છે.\n\nવિષય: ૨૧-દિવસની આધ્યાત્મિક આદત યોજના (21-Day Spiritual Plan)\nપ્રશ્ન: રોજિંદા જીવનમાં આધ્યાત્મિક શાંતિ લાવવા માટે ૨૧ દિવસમાં શું કરવું?\nજવાબ: દિવસ ૧ થી ૭ (જાગૃતિ): રોજ સવારે ૩ મિનિટ શ્વાસ જોવો અને દિવસમાં ૧ વાર મનની સ્થિતિ નોટ કરો. દિવસ ૮ થી ૧૪ (શુદ્ધિ): રાત્રે ૩ આભાર (Gratitude) લખો, દિવસમાં ૧ વ્યક્તિને મનોમન માફ કરો અને ૫ મિનિટ મૌન બેસો. દિવસ ૧૫ થી ૨૧ (ઊંડાણ): રોજ ૧૦ મિનિટ ધ્યાન, અપેક્ષા વગર ૧ નિઃસ્વાર્થ મદદ અને રાત્રે ૫ મિનિટ આત્મ-નિરીક્ષણ કરો.\n\nવિષય: બાળપણ અને શિશુ ઉછેર (૦ થી ૧૨ વર્ષ — Parenting & Childhood)\nપ્રશ્ન: ૦ થી ૧૨ વર્ષના બાળકોનો ઉછેર કેવી રીતે કરવો? શું કરવું અને શું ન કરવું?\nજવાબ: ૦ થી ૫ વર્ષમાં બાળક ઉપદેશથી નહીં પણ માતા-પિતાનું વર્તન જોઈને (Observation) શીખે છે. તેને ભરપૂર પ્રેમ, સુરક્ષા, વાર્તાઓ અને રમવાનો સમય આપો; મોબાઈલ સ્ક્રીનથી શાંત ન કરો અને તેની સામે ઝઘડા ન કરો. ૬ થી ૧૨ વર્ષમાં ગુજરાતી વાંચન-લેખન, ગણિત-વિજ્ઞાનની સમજ અને સારી આદતોનો પાયો નાખો. બીજા બાળકો સાથે સરખામણી ન કરો અને માત્ર માર્ક્સ પાછળ ન દોડાવો.\n\nવિષય: કિશોરાવસ્થા (૧૩ થી ૧૯ વર્ષ — Teenage Guidance)\nપ્રશ્ન: ૧૩ થી ૧૯ વર્ષના કિશોરો બહુ જિદ્દી કે ગુસ્સાવાળા હોય છે, તેમને કેવી રીતે સમજાવવા?\nજવાબ: કિશોરાવસ્થામાં મગજનું ભાવનાત્મક કેન્દ્ર (Amygdala) અને Dopamine ખૂબ સક્રિય હોય છે, જ્યારે તાર્કિક બ્રેક (Prefrontal Cortex) હજુ વિકસી રહ્યો હોય છે. તેથી કડકાઈ કે જાસૂસી કરવાને બદલે મિત્ર બનીને તેમની વાત સાંભળો અને પ્રશ્નો દ્વારા નિર્ણયમાં સામેલ કરો. આ ઉંમરે સોશિયલ મીડિયાની સરખામણી, નશા અને ખોટી સંગતથી બચવું અને કસરત તથા સ્કિલ શીખવા પર ધ્યાન આપવું જરૂરી છે.\n\nવિષય: યુવાવસ્થા, પૈસા, બજેટ અને રોકાણ (૨૦ થી ૩૫ વર્ષ — Career & Personal Finance)\nપ્રશ્ન: યુવાવસ્થામાં પૈસા કેવી રીતે બચાવવા? 50-30-20 બજેટ નિયમ અને આર્થિક સુરક્ષા શું છે?\nજવાબ: ૨૦ થી ૩૫ વર્ષમાં આર્થિક પાયો મજબૂત કરવા 50-30-20 નિયમ અપનાવો: આવકના 50% જરૂરિયાતો માટે, 30% જીવનશૈલી માટે અને ઓછામાં ઓછા 20% ફરજિયાત બચત અને રોકાણ માટે રાખો. સૌથી પહેલાં ૬ મહિનાના ખર્ચ જેટલું ઇમરજન્સી ફંડ અને હેલ્થ/ટર્મ ઇન્શ્યોરન્સ લો. દેખાડા માટે ક્રેડિટ કાર્ડ કે પર્સનલ લોન ક્યારેય ન લો અને રાતોરાત અમીર થવાના શોર્ટકટથી દૂર રહો.\n\nવિષય: અભ્યાસ, કામ અને સમય વ્યવસ્થાપન (Study, Focus & Deep Work)\nપ્રશ્ન: વાંચેલું યાદ કેવી રીતે રાખવું? કામમાં એકાગ્રતા (Focus) અને સમય વ્યવસ્થાપન કેવી રીતે કરવું?\nજવાબ: મગજ એક સમયે બે જટિલ કામ (Multitasking) સારી રીતે કરી શકતું નથી. Deep Work અને Pomodoro ટેકનિક વાપરો: ૨૫ મિનિટ સંપૂર્ણ ધ્યાનથી એક જ કામ કરો અને પછી ૫ મિનિટ બ્રેક લો. અભ્યાસમાં ગોખવાને બદલે Active Recall (ચોપડી બંધ કરીને પોતાને પ્રશ્નો પૂછવા) અને Spaced Repetition (અંતરાલમાં પુનરાવર્તન) થી માહિતી લાંબા સમય સુધી યાદ રહે છે.\n\nવિષય: સંબંધો, પરિવાર અને લગ્નજીવન (Relationships & Communication)\nપ્રશ્ન: પરિવાર અને સંબંધોમાં ઝઘડા ઘટાડીને પ્રેમ અને શાંતિ કેવી રીતે જાળવવી?\nજવાબ: સંબંધો પ્રેમના અભાવે નહીં પણ અપેક્ષા અને સંવાદની કમીથી બગડે છે. ૪ સુવર્ણ નિયમો: (૧) જવાબ આપવા નહીં, પણ સામેવાળાને સમજવા માટે સાંભળો. (૨) આરોપ મૂકવાને બદલે પોતાની લાગણી શાંતિથી કહો. (૩) ભૂલ થાય તો અહંકાર વગર સમયસર માફી માંગો. (૪) ગુસ્સામાં કઠોર શબ્દો ન બોલો અને જૂની વાતો ઉખેડશો નહીં.\n\nવિષય: પ્રૌઢાવસ્થા, નિવૃત્તિ અને વૃદ્ધાવસ્થા (૩૬ થી ૭૦+ વર્ષ — Aging & Peace)\nપ્રશ્ન: પ્રૌઢાવસ્થા અને વૃદ્ધાવસ્થામાં (૫૬–૭૦+ વર્ષે) સુખી અને ભયમુક્ત જીવન કેવી રીતે જીવવું?\nજવાબ: ૩૬ થી ૫૫ વર્ષમાં સ્વાસ્થ્ય, નિયમિત ચેકઅપ, બાળકોને સ્વતંત્રતા અને તણાવ સંતુલન મહત્વનું છે. ૫૬ થી ૭૦ વર્ષમાં સત્તા અને નિયંત્રણ પ્રેમથી નવી પેઢીને સોંપો, આર્થિક સ્વતંત્રતા રાખો અને મગજ તેજ રાખવા વાંચન-સંગીત-સમાજસેવા ચાલુ રાખો. ૭૦+ વૃદ્ધાવસ્થામાં બધાને માફ કરીને, કૃતજ્ઞતા રાખીને અને મૃત્યુને કુદરતના શાંત વિશ્રામ તરીકે સ્વીકારવાથી મન સંપૂર્ણ ભયમુક્ત અને શાંત રહે છે.\n\nવિષય: સ્વાસ્થ્ય, ઊંઘ અને આદર્શ દિનચર્યા (Health, Sleep & Daily Routine)\nપ્રશ્ન: સ્વસ્થ રહેવા અને સારું જીવન જીવવા માટે રોજની આદર્શ દિનચર્યા કેવી હોવી જોઈએ?\nજવાબ: સવારે જાગતા જ ફોન જોયા વગર પાણી પીવું, ૫–૧૦ મિનિટ શ્વાસ/ધ્યાન અને ૨૦–૩૦ મિનિટ ચાલવું કે કસરત કરવી. દિવસે સાદો ઘરે બનાવેલો પૌષ્ટિક ખોરાક, પૂરતું પાણી અને એક સમયે એક કામ પર ફોકસ રાખવું. રાત્રે હળવું ભોજન, ઊંઘવાના ૧ કલાક પહેલાં મોબાઈલ સ્ક્રીન બંધ, ૩ આભારની નોંધ અને ૭–૮ કલાકની પૂરતી ઊંઘ લેવી. વ્યસન (તમાકુ, દારૂ) અને અતિશય પેકેટ ફૂડથી દૂર રહેવું.\n\nવિષય: નિર્ણયશક્તિ (Decision Making — 10-10-10 Rule)\nપ્રશ્ન: કોઈ મોટા નિર્ણયમાં કન્ફ્યુઝન કે મૂંઝવણ હોય ત્યારે સાચો નિર્ણય કેવી રીતે લેવો?\nજવાબ: મૂંઝવણમાં 10-10-10 નિયમ વાપરો: આ નિર્ણયની અસર ૧૦ મિનિટ પછી, ૧૦ મહિના પછી અને ૧૦ વર્ષ પછી કેવી રહેશે? બંને વિકલ્પોના ફાયદા અને નુકસાન કાગળ પર લખો. અતિશય ગુસ્સા, ડર કે ઉતાવળમાં ક્યારેય મોટો નિર્ણય ન લો.\n\nવિષય: ડિજિટલ સુરક્ષા અને ઓનલાઇન ફ્રોડ (UPI, OTP & Cyber Safety 1930)\nપ્રશ્ન: ઓનલાઇન ફ્રોડ, OTP સ્કેમ કે UPI છેતરપિંડીથી કેવી રીતે બચવું? પૈસા કપાઈ જાય તો શું કરવું?\nજવાબ: કોઈપણ બેંક કે ઓફિસર ક્યારેય OTP, UPI PIN કે CVV માંગતા નથી—કોઈને ન આપો. પૈસા મેળવવા માટે ક્યારેય UPI PIN નાખવો પડતો નથી, PIN માત્ર પૈસા ચૂકવવા માટે જ વપરાય છે. અજાણી APK ફાઇલ કે લોટરી લિંક પર ક્લિક ન કરો. જો સાયબર ફ્રોડ થાય કે ખાતામાંથી પૈસા કપાઈ જાય તો તાત્કાલિક 1930 (National Cyber Crime Helpline) પર કોલ કરો અને cybercrime.gov.in પર ફરિયાદ નોંધાવો.\n\nવિષય: કટોકટી અને માનસિક સ્વાસ્થ્ય હેલ્પલાઇન (Emergency & Crisis Support)\nપ્રશ્ન: બહુ નિરાશા લાગે, જીવવાનું મન ન થાય, આત્મહત્યાના વિચાર આવે કે મેડિકલ કટોકટી હોય તો શું કરવું?\nજવાબ: જો તમને અત્યંત નિરાશા કે આત્મહત્યાના વિચાર આવતા હોય, તો કૃપા કરીને એકલા ન રહેશો અને તરત પરિવાર, મિત્ર કે ડોક્ટર સાથે વાત કરો. ભારતમાં 24x7 મફત અને ગોપનીય માનસિક સ્વાસ્થ્ય મદદ માટે Tele-MANAS હેલ્પલાઇન 14416 અથવા 1800-891-4416 પર કોલ કરીને ગુજરાતીમાં કાઉન્સેલર સાથે વાત કરી શકો છો. કોઈપણ મેડિકલ કટોકટી (છાતીમાં દુખાવો, અકસ્માત, શ્વાસ ન લેવાવો) માટે તરત 108 એમ્બ્યુલન્સ પર કોલ કરો.";
+
+    const MINI_BRAIN_CONCEPTS = [
+      ['તણાવ', 'ટેન્શન', 'ચિંતા', 'સ્ટ્રેસ', 'stress', 'tension', 'ઓવરથિંકિંગ', 'overthinking', 'મગજ'],
+      ['ગુસ્સો', 'ગુસો', 'ક્રોધ', 'ચીડ', 'anger', 'ઝઘડો', 'બોલાચાલી'],
+      ['ઉદાસ', 'દુઃખ', 'નિરાશા', 'કંટાળો', 'મૂડ', 'sad', 'થાક', 'ખાલીપો'],
+      ['પૈસા', 'રૂપિયા', 'પગાર', 'બચત', 'બજેટ', 'રોકાણ', 'દેવું', 'લોન', 'money', 'budget', 'saving'],
+      ['ધ્યાન', 'મેડિટેશન', 'meditation', 'આધ્યાત્મ', 'શાંતિ', 'શ્વાસ', 'મન', 'સાક્ષી'],
+      ['અભ્યાસ', 'ભણતર', 'વાંચન', 'યાદ', 'પરીક્ષા', 'study', 'focus', 'એકાગ્રતા'],
+      ['ગુજરાતી', 'વ્યાકરણ', 'જોડણી', 'સમાસ', 'સંધિ', 'અલંકાર', 'લિંગ', 'કાળ'],
+      ['સ્વાસ્થ્ય', 'આરોગ્ય', 'ઊંઘ', 'ખોરાક', 'કસરત', 'health', 'sleep', 'diet'],
+      ['ફ્રોડ', 'સ્કેમ', 'otp', 'upi', 'બેંક', 'સાયબર', 'હેક', 'લિંક'],
+      ['બાળક', 'દીકરો', 'દીકરી', 'કિશોર', 'ઉછેર', 'parenting', 'પરિવાર', 'સંબંધ'],
+      ['નિર્ણય', 'કન્ફ્યુઝન', 'મૂંઝવણ', 'decision', 'વિકલ્પ', 'સમસ્યા'],
+      ['વૃદ્ધાવસ્થા', 'નિવૃત્તિ', 'મૃત્યુ', 'ડર', 'ભય', 'ક્ષમા', 'આભાર']
+    ];
+
+    const MINI_BRAIN_EMOTIONS = {
+      'તણાવ/ચિંતા': ['ટેન્શન', 'તણાવ', 'ચિંતા', 'ઓવરથિંકિંગ', 'સ્ટ્રેસ', 'ગભરાટ', 'stress'],
+      'ગુસ્સો': ['ગુસ્સો', 'ગુસો', 'ચીડ', 'ઝઘડો', 'ક્રોધ', 'anger'],
+      'ઉદાસી/થાક': ['ઉદાસ', 'દુઃખ', 'કંટાળો', 'થાકી', 'મૂડ નથી', 'ખાલીપો', 'નિરાશા'],
+      'મૂંઝવણ': ['કન્ફ્યુઝ', 'મૂંઝવણ', 'શું કરું', 'સમજાતું નથી', 'નિર્ણય'],
+      'અભિવાદન': ['હેલો', 'હાય', 'નમસ્તે', 'કેમ છો', 'જય શ્રી કૃષ્ણ', 'hi', 'hello']
+    };
+
+    const MINI_BRAIN_EMPATHY = {
+      'તણાવ/ચિંતા': 'હું સમજી શકું છું કે અત્યારે મન પર ભાર લાગે છે. ',
+      'ગુસ્સો': 'ગુસ્સો આવવો સ્વાભાવિક છે, પહેલાં ૨ ઊંડા શ્વાસ લો. ',
+      'ઉદાસી/થાક': 'ક્યારેક મન થાકી જાય કે ભારે લાગે તે સાવ સહજ છે. ',
+      'મૂંઝવણ': 'મૂંઝવણ હોય ત્યારે શાંતિથી એક-એક પગલું વિચારવું શ્રેષ્ઠ છે. '
+    };
+
+    function detectMiniBrainEmotion(text) {
+      const low = String(text || '').toLowerCase();
+      for (const [emo, kws] of Object.entries(MINI_BRAIN_EMOTIONS)) {
+        if (kws.some(k => low.includes(k))) return emo;
+      }
+      return 'સામાન્ય જિજ્ઞાસા';
+    }
+
+    function expandConceptTokens(tokens) {
+      const expanded = new Set(tokens);
+      for (const t of tokens) {
+        if (t.length < 3) continue;
+        for (const group of MINI_BRAIN_CONCEPTS) {
+          if (group.some(g => g === t || (t.length >= 3 && (g.includes(t) || t.includes(g))))) {
+            for (const syn of group) expanded.add(syn);
+          }
+        }
+      }
+      return Array.from(expanded);
+    }
+
+    function charTrigrams(text) {
+      const words = String(text || '').toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length >= 3);
+      const grams = new Set();
+      for (const w of words) {
+        for (let i = 0; i <= w.length - 3; i++) grams.add(w.slice(i, i + 3));
+      }
+      return grams;
+    }
+
+    function teachBotPermanent(bot, question, answer, isFact = false) {
+      if (!bot) return;
+      const qClean = String(question || '').trim();
+      const aClean = String(answer || '').trim();
+      if (!aClean) return;
+
+      const blockText = isFact
+        ? `વિષય: કાયમી યાદશક્તિ (User Memory)\nપ્રશ્ન: ${qClean}\nજવાબ: તમે મને યાદ રાખવા કહ્યું હતું કે: ${aClean}`
+        : `વિષય: સુધારેલું અને શીખેલું જ્ઞાન (Learned Memory)\nપ્રશ્ન: ${qClean}\nજવાબ: ${aClean}`;
+
+      const memDocName = 'learned_memory.txt';
+      const newChunk = {
+        id: 'mem_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        source: memDocName,
+        text: blockText,
+        tokens: tokenize(blockText),
+        priority: 1.55
+      };
+
+      // Replace if exact same learned question existed
+      bot.chunks = (bot.chunks || []).filter(c => !(c.source === memDocName && c.text.includes(`પ્રશ્ન: ${qClean}\n`)));
+      bot.chunks.unshift(newChunk);
+
+      // Sync learned_memory.txt document cleanly without duplicate history
+      const allMemText = bot.chunks.filter(c => c.source === memDocName).map(c => c.text).join('\n\n');
+      bot.documents = bot.documents || [];
+      let memDoc = bot.documents.find(d => d.name === memDocName);
+      if (memDoc) {
+        memDoc.text = allMemText;
+        memDoc.chars = allMemText.length;
+      } else {
+        bot.documents.unshift({ name: memDocName, chars: allMemText.length, text: allMemText });
+      }
+      bot.index = buildIndex(bot.chunks);
+      bot.totalWords = bot.chunks.reduce((sum, c) => sum + (c.text.split(/\s+/).filter(Boolean).length), 0);
+      saveBots();
+      const memCount = bot.chunks.filter(c => c.source === memDocName).length;
+      if (memCount > 0 && memCount % 5 === 0) {
+        setTimeout(() => showToast(`💾 તમે ${memCount} કાયમી યાદ સેવ કરી છે — Settings માંથી ↓ JSON બેકઅપ સાચવી રાખજો!`, 'info'), 1200);
+      }
+    }
+
     function retrieveChunks(bot, query, topK) {
       if (!bot || !bot.chunks || bot.chunks.length === 0) return [];
-      const qTokens = tokenize(query);
+      const baseTokens = tokenize(query);
+      const qTokens = expandConceptTokens(baseTokens);
+      const qGrams = charTrigrams(query);
       const qLower = query.toLowerCase().trim();
       const index = bot.index || buildIndex(bot.chunks);
       const k1 = 1.5, b = 0.75, avgdl = index.avgDocLen || 20;
@@ -1275,16 +1541,34 @@ EMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિ�
         for (const t of toks) tfMap[t] = (tfMap[t] || 0) + 1;
         let score = 0;
         const docLen = Math.max(1, toks.length);
+        const chunkLower = chunk.text.toLowerCase();
+
         for (const qt of qTokens) {
+          const isOriginal = baseTokens.includes(qt);
+          const weightMult = isOriginal ? 1.0 : 0.45;
           const tf = tfMap[qt] || 0;
           if (tf > 0) {
             const idf = index.idf[qt] || 1.0;
-            score += idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (docLen / avgdl))));
-          } else if (qt.length >= 3 && chunk.text.toLowerCase().includes(qt)) {
-            score += 0.45;
+            score += weightMult * idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (docLen / avgdl))));
+          } else if (qt.length >= 3 && chunkLower.includes(qt)) {
+            score += 0.45 * weightMult;
           }
         }
-        if (qLower.length >= 4 && chunk.text.toLowerCase().includes(qLower)) score += 3.0;
+
+        // Fuzzy character trigram boost (handles typos like ગુસો -> ગુસ્સો)
+        if (qGrams.size > 0) {
+          const cGrams = charTrigrams(chunk.text);
+          let overlap = 0;
+          for (const g of qGrams) if (cGrams.has(g)) overlap++;
+          const jaccard = overlap / Math.max(1, qGrams.size);
+          if (jaccard > 0.18) score += jaccard * 2.2;
+        }
+
+        if (qLower.length >= 4 && chunkLower.includes(qLower)) score += 3.2;
+        // Boost user-taught / corrected memories
+        if (chunk.priority) score *= chunk.priority;
+        else if (chunk.source === 'learned_memory.txt') score *= 1.5;
+
         return { chunk, score };
       });
 
@@ -1295,7 +1579,7 @@ EMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિ�
         return bot.chunks.slice(0, topK).map((chunk, idx) => ({ chunk, score: 1 - idx * 0.1, confidence: Math.max(60, 88 - idx * 10) }));
       }
 
-      return scored.filter(item => item.score > 0.25).slice(0, topK).map(item => ({
+      return scored.filter(item => item.score > 0.30).slice(0, topK).map(item => ({
         chunk: item.chunk,
         score: item.score,
         confidence: Math.min(99, Math.max(45, Math.round((item.score / Math.max(maxScore, 2.5)) * 96)))
@@ -1303,30 +1587,53 @@ EMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિ�
     }
 
     function synthesizeLocalAnswer(bot, query, results) {
-      if (!results || results.length === 0) {
+      const emotion = detectMiniBrainEmotion(query);
+      if (emotion === 'અભિવાદન' && query.trim().split(/\s+/).length <= 4) {
         return {
-          text: `માફ કરશો, "${bot.name}" ના ઓફલાઈન ડેટામાં આ પ્રશ્નનો સીધો મેચ મળ્યો નથી. તમે નીચેના "Online AI થી પૂછો" બટનથી ઓનલાઈન જવાબ મેળવી શકો છો અથવા વધુ ડેટા ઉમેરી શકો છો.`,
-          confidence: 0,
+          text: `નમસ્તે! હું "${bot.name}" (Mini-Brain) છું. આજે કયા વિષય પર વાત કરીએ? (કંઈ યાદ રખાવવા "યાદ રાખ: ..." અથવા ભૂલ સુધારવા "✏️ સુધારો" બટન વાપરો.)`,
+          confidence: 98,
+          emotion,
           sources: [],
-          engine: 'Offline Local RAG'
+          engine: 'Offline Mini-Brain'
         };
       }
-      const qTokens = new Set(tokenize(query));
-      const parts = [];
-      for (const r of results.slice(0, 2)) {
-        const lines = r.chunk.text.split(/\n+/).map(l => l.trim()).filter(Boolean);
-        if (lines.length <= 2) {
-          parts.push(r.chunk.text);
-        } else {
-          const matching = lines.filter(line => tokenize(line).some(t => qTokens.has(t)));
-          parts.push(matching.length > 0 ? matching.join('\n') : r.chunk.text);
-        }
+      if (!results || results.length === 0) {
+        return {
+          text: `માફ કરશો, "${bot.name}" ના ઓફલાઈન મગજમાં આ પ્રશ્નનો સીધો જવાબ હજુ નથી. તમે નીચેના "✏️ સુધારો & યાદ રાખો" બટનથી મને સાચો જવાબ શીખવી શકો છો અથવા "✨ Online AI થી પૂછો" વાપરી શકો છો.`,
+          confidence: 0,
+          emotion,
+          sources: [],
+          engine: 'Offline Mini-Brain'
+        };
       }
+
+      const best = results[0];
+      let answerText = best.chunk.text;
+      const ansMatch = answerText.match(/જવાબ:\s*([\s\S]+)/);
+      if (ansMatch) {
+        answerText = ansMatch[1].trim();
+      } else {
+        const qTokens = new Set(expandConceptTokens(tokenize(query)));
+        const parts = [];
+        for (const r of results.slice(0, 2)) {
+          const lines = r.chunk.text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+          if (lines.length <= 2) {
+            parts.push(r.chunk.text);
+          } else {
+            const matching = lines.filter(line => tokenize(line).some(t => qTokens.has(t)));
+            parts.push(matching.length > 0 ? matching.join('\n') : r.chunk.text);
+          }
+        }
+        answerText = parts.join('\n\n');
+      }
+
+      const empathy = (best.chunk.source !== 'learned_memory.txt' && MINI_BRAIN_EMPATHY[emotion]) ? MINI_BRAIN_EMPATHY[emotion] : '';
       return {
-        text: parts.join('\n\n'),
-        confidence: results[0].confidence,
+        text: empathy + answerText,
+        confidence: best.confidence,
+        emotion,
         sources: results.map(r => ({ source: r.chunk.source, text: r.chunk.text, confidence: r.confidence })),
-        engine: 'Offline Local RAG'
+        engine: best.chunk.source === 'learned_memory.txt' ? '🧠 Learned Memory' : 'Offline Mini-Brain'
       };
     }
 
@@ -1340,15 +1647,17 @@ EMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિ�
         : (bot.chunks.slice(0, 3).map((c, i) => `[Source ${i + 1}: ${c.source}]\n${c.text}`).join('\n\n') || 'No context.');
 
       const roleMap = { assistant: 'Helpful AI Assistant', support: 'Polite Business Support Agent', tutor: 'Clear Study Tutor', tech: 'Technical Expert' };
+      const customRule = (bot.customInstruction || '').trim();
+      const recentMsgs = (bot.messages || []).slice(-7, -1).map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`).join('\n');
       const prompt = `You are "${bot.name}" (${roleMap[bot.role] || 'AI Assistant'}).
-Answer strictly using the Knowledge Base context below. Respond clearly in the user's language (Gujarati if asked in Gujarati).
+${customRule ? `Custom Persona & Rules: ${customRule}\n` : ''}Answer accurately using the Knowledge Base context and recent conversation below. Respond naturally in the user's language (Gujarati if asked in Gujarati).
 
 === KNOWLEDGE BASE ===
 ${contextBlock}
-
+${recentMsgs ? `\n=== RECENT CONVERSATION ===\n${recentMsgs}\n` : ''}
 User Question: ${query}`;
 
-      const model = settings.geminiModel || 'gemini-2.5-flash';
+      const model = getActiveGeminiModel();
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetch(url, {
         method: 'POST',
@@ -1372,19 +1681,30 @@ User Question: ${query}`;
     }
 
     // ==================== BOT MANAGEMENT ====================
-    function createBotObject(name, role, documents) {
+    function createBotObject(name, role, documents, customInstruction = '') {
       const allChunks = [];
+      const seenNorm = new Set();
+      let dupesRemoved = 0;
       let totalWords = 0;
       for (const doc of documents) {
         const cleaned = cleanText(doc.text);
-        totalWords += cleaned.split(/\s+/).filter(Boolean).length;
-        allChunks.push(...chunkDocument(cleaned, doc.name, settings.chunkSize));
+        const rawChunks = chunkDocument(cleaned, doc.name, settings.chunkSize);
+        for (const ch of rawChunks) {
+          const normKey = ch.text.toLowerCase().replace(/\s+/g, ' ').trim();
+          if (seenNorm.has(normKey)) { dupesRemoved++; continue; }
+          seenNorm.add(normKey);
+          if (doc.name === 'learned_memory.txt') ch.priority = 1.55;
+          allChunks.push(ch);
+          totalWords += ch.text.split(/\s+/).filter(Boolean).length;
+        }
       }
       const index = buildIndex(allChunks);
       return {
         id: 'bot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         name: name || 'મારો નવો AI ચેટબોટ',
         role: role || 'assistant',
+        customInstruction: customInstruction || '',
+        dupesRemoved,
         documents: documents.map(d => ({ name: d.name, chars: d.text.length, text: d.text })),
         chunks: allChunks,
         index,
@@ -1674,7 +1994,7 @@ User Question: ${query}`;
       let targetBot;
       if (appendToCurrent && getActiveBot()) {
         targetBot = getActiveBot();
-        const rebuilt = createBotObject(targetBot.name, targetBot.role, [...targetBot.documents, ...cleanedDocs]);
+        const rebuilt = createBotObject(targetBot.name, targetBot.role, [...targetBot.documents, ...cleanedDocs], targetBot.customInstruction || '');
         Object.assign(targetBot, {
           documents: rebuilt.documents,
           chunks: rebuilt.chunks,
@@ -1710,9 +2030,12 @@ User Question: ${query}`;
       stagedFiles = [];
       renderStagedFiles();
       document.getElementById('input-raw-text').value = '';
-      document.getElementById('raw-text-count').textContent = '0 અક્ષરો';
+      updateRawTextStats();
 
-      document.getElementById('pipeline-done-summary').textContent = `"${targetBot.name}" — ${targetBot.chunks.length} chunks, ${targetBot.totalWords} શબ્દો.`;
+      const trainedQAs = targetBot.chunks.filter(c => /પ્રશ્ન:/.test(c.text)).length;
+      document.getElementById('pipeline-done-summary').textContent = trainedQAs > 0
+        ? `"${targetBot.name}" — ${trainedQAs} પ્રશ્ન-જવાબ (${targetBot.chunks.length} Chunks), ${targetBot.totalWords} શબ્દો ટ્રેન થયા!`
+        : `"${targetBot.name}" — ${targetBot.chunks.length} Chunks, ${targetBot.totalWords} શબ્દો ટ્રેન થયા!`;
       document.getElementById('pipeline-done-box').classList.remove('hidden');
       btn.disabled = false;
       showToast(`"${targetBot.name}" સફળતાપૂર્વક ટ્રેન થઈ ગયો!`, 'success');
@@ -1723,7 +2046,9 @@ User Question: ${query}`;
       const bot = getActiveBot();
       if (!bot) return;
       document.getElementById('chat-bot-title').textContent = bot.name;
-      document.getElementById('chat-bot-meta').textContent = `${bot.documents.length} ફાઈલ • ${bot.chunks.length} Chunks • ${bot.totalWords} શબ્દો`;
+      const qaTotal = bot.chunks.filter(c => /પ્રશ્ન:/.test(c.text)).length;
+      const memTotal = bot.chunks.filter(c => c.source === 'learned_memory.txt').length;
+      document.getElementById('chat-bot-meta').textContent = `${bot.documents.length} ફાઈલ • ${qaTotal > 0 ? qaTotal + ' પ્રશ્ન-જવાબ / ' : ''}${bot.chunks.length} Chunks • 🧠 ${memTotal} કાયમી યાદ`;
       updateModeSwitcherUI();
       updateVoiceButtonsUI();
 
@@ -1749,15 +2074,23 @@ User Question: ${query}`;
         const retryBtn = (m.query && !String(m.engine || '').includes('Gemini'))
           ? `<button type="button" class="msg-chip-btn online-retry" data-retry-online="${idx}" title="આ જ સવાલ Online Gemini AI ને પૂછો">✨ Online AI થી પૂછો</button>`
           : '';
+        const teachBtn = m.query
+          ? `<button type="button" class="msg-chip-btn" data-teach-idx="${idx}" title="ભૂલ સુધારો અને કાયમ માટે યાદ રખાવો" style="border-color:rgba(16,185,129,0.45);color:#6ee7b7;">✏️ સુધારો &amp; યાદ રાખો</button>`
+          : '';
+        const thoughtPill = (m.emotion || m.confidence)
+          ? `<div class="thought-pill">🧠 વિચાર: ${escapeHtml(m.emotion || 'વિશ્લેષણ')}${m.confidence ? ` • ${m.confidence}% મેચ` : ''}</div>`
+          : '';
 
         return `
           <div class="msg-row bot">
             <div class="msg-bubble">
+              ${thoughtPill}
               <div>${escapeHtml(m.text)}</div>
               ${sourcesHtml}
               <div class="msg-actions">
-                <div class="flex-row" style="gap:6px;">
+                <div class="flex-row" style="gap:6px;flex-wrap:wrap;">
                   <button type="button" class="msg-chip-btn" data-speak-idx="${idx}">🔊 સાંભળો</button>
+                  ${teachBtn}
                   ${retryBtn}
                 </div>
                 <span class="muted" style="font-size:10.5px;">${escapeHtml(m.engine || 'Offline RAG')} • ${escapeHtml(m.time || '')}</span>
@@ -1788,6 +2121,53 @@ User Question: ${query}`;
       const input = document.getElementById('chat-input');
       input.value = '';
       input.disabled = true;
+
+      // 🧠 Direct Chat Self-Learning Commands ("યાદ રાખ:", "શીખ: પ્રશ્ન = જવાબ", "સુધારો:")
+      if (!forceOnline) {
+        if (/^યાદ રાખ[:\s]/i.test(query)) {
+          const fact = query.replace(/^યાદ રાખ:?\s*/i, '').trim();
+          teachBotPermanent(bot, fact, fact, true);
+          bot.messages.push({
+            role: 'bot', query, emotion: 'કાયમી યાદશક્તિ',
+            text: `✅ મેં આ વાત કાયમ માટે મારી મેમરીમાં યાદ રાખી લીધી છે: "${fact}"`,
+            confidence: 99, sources: [], engine: '🧠 Learned Memory',
+            time: new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' })
+          });
+          saveBots(); input.disabled = false; renderChat();
+          if (settings.autoSpeak || voiceCallActive || spokenInput) speakText('મેં આ વાત કાયમ માટે યાદ રાખી લીધી છે.');
+          input.focus(); return;
+        }
+        if (/^શીખ:/i.test(query) && query.includes('=')) {
+          const parts = query.replace(/^શીખ:\s*/i, '').split('=');
+          const qLearn = parts[0].trim();
+          const aLearn = parts.slice(1).join('=').trim();
+          teachBotPermanent(bot, qLearn, aLearn, false);
+          bot.messages.push({
+            role: 'bot', query, emotion: 'નવું શીખ્યું',
+            text: `✅ નવો પ્રશ્ન-જવાબ શીખી લીધો અને મગજ ઓટો રી-ટ્રેન કરી દીધું! હવે "${qLearn}" પૂછશો તો તરત સાચો જવાબ આપીશ.`,
+            confidence: 99, sources: [], engine: '🧠 Learned Memory',
+            time: new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' })
+          });
+          saveBots(); input.disabled = false; renderChat();
+          input.focus(); return;
+        }
+        if (/^સુધારો:/i.test(query)) {
+          const prevUserMsgs = bot.messages.filter(m => m.role === 'user');
+          const lastQ = prevUserMsgs.length >= 2 ? prevUserMsgs[prevUserMsgs.length - 2].text : '';
+          const correctAns = query.replace(/^સુધારો:\s*/i, '').trim();
+          if (lastQ && correctAns) {
+            teachBotPermanent(bot, lastQ, correctAns, false);
+            bot.messages.push({
+              role: 'bot', query, emotion: 'ભૂલ સુધારો',
+              text: `✅ સમજી ગયો! "${lastQ}" નો સાચો જવાબ કાયમ માટે સેવ કરીને મગજ રી-ટ્રેન કરી દીધું છે.`,
+              confidence: 99, sources: [], engine: '🧠 Learned Memory',
+              time: new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' })
+            });
+            saveBots(); input.disabled = false; renderChat();
+            input.focus(); return;
+          }
+        }
+      }
 
       const results = retrieveChunks(bot, query, settings.topK || 3);
       const useOnline = forceOnline || settings.mode === 'gemini';
@@ -1820,6 +2200,7 @@ User Question: ${query}`;
       bot.messages.push({
         role: 'bot',
         query,
+        emotion: response.emotion || detectMiniBrainEmotion(query),
         text: response.text,
         confidence: response.confidence,
         sources: response.sources,
@@ -1862,7 +2243,42 @@ User Question: ${query}`;
       document.getElementById('stat-words').textContent = (bot.totalWords || 0).toLocaleString();
       document.getElementById('stat-vocab').textContent = (bot.index?.vocabSize || 0).toLocaleString();
       document.getElementById('kb-sources-list').innerHTML = bot.documents.map(d => `<span class="badge badge-indigo">${escapeHtml(d.name)}</span>`).join('');
+      const instEl = document.getElementById('kb-bot-instruction');
+      if (instEl) instEl.value = bot.customInstruction || '';
+      renderLearnedMemories(bot);
       renderFilteredChunks();
+    }
+
+    function renderLearnedMemories(bot) {
+      const listEl = document.getElementById('kb-memories-list');
+      const countBadge = document.getElementById('kb-mem-count');
+      if (!listEl || !bot) return;
+      const mems = (bot.chunks || []).filter(c => c.source === 'learned_memory.txt');
+      if (countBadge) countBadge.textContent = `${mems.length} યાદ`;
+      if (mems.length === 0) {
+        listEl.innerHTML = '<div class="muted" style="font-size:12px;">હજુ કોઈ કાયમી યાદ સેવ નથી. ચેટમાં "યાદ રાખ: ..." લખો, "✏️ સુધારો &amp; યાદ રાખો" વાપરો અથવા ઉપરના "+ નવી યાદ ઉમેરો" બટન પર ક્લિક કરો.</div>';
+        return;
+      }
+      listEl.innerHTML = mems.map(c => {
+        const qm = c.text.match(/પ્રશ્ન:\s*(.+)/);
+        const am = c.text.match(/જવાબ:\s*([\s\S]+)/);
+        const qText = qm ? qm[1].trim() : c.text.slice(0, 60);
+        const aText = am ? am[1].trim() : c.text;
+        return `
+          <div class="card" style="padding:10px 12px;border-color:rgba(16,185,129,0.3);">
+            <div class="flex-between" style="gap:8px;align-items:flex-start;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">${escapeHtml(qText)}</div>
+                <div class="muted" style="font-size:12px;margin-top:3px;color:#cbd5e1;">${escapeHtml(aText)}</div>
+              </div>
+              <div class="flex-row" style="gap:5px;flex-shrink:0;">
+                <button type="button" class="btn btn-sm btn-secondary" data-edit-mem="${c.id}">✏️</button>
+                <button type="button" class="btn btn-sm btn-danger" data-del-mem="${c.id}">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderFilteredChunks() {
@@ -1885,7 +2301,19 @@ User Question: ${query}`;
 
     function renderSettings() {
       document.getElementById('input-gemini-key').value = settings.geminiKey || '';
-      document.getElementById('select-gemini-model').value = settings.geminiModel || 'gemini-2.5-flash';
+      const selModel = document.getElementById('select-gemini-model');
+      const savedModel = settings.geminiModel || 'gemini-3.8-flash';
+      if (selModel) {
+        if (!Array.from(selModel.options).some(o => o.value === savedModel)) {
+          const opt = document.createElement('option');
+          opt.value = savedModel;
+          opt.textContent = savedModel;
+          selModel.appendChild(opt);
+        }
+        selModel.value = savedModel;
+      }
+      const customModInput = document.getElementById('input-custom-gemini-model');
+      if (customModInput) customModInput.value = settings.customGeminiModel || '';
       document.getElementById('select-voice-lang').value = settings.voiceLang || 'gu-IN';
       document.getElementById('range-voice-rate').value = settings.voiceRate || 1.0;
       document.getElementById('label-voice-rate').textContent = `${Number(settings.voiceRate || 1.0).toFixed(1)}x`;
@@ -2036,7 +2464,7 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
         renderStagedFiles();
         document.getElementById('input-bot-name').value = '';
         document.getElementById('input-raw-text').value = '';
-        document.getElementById('raw-text-count').textContent = '0 અક્ષરો';
+        updateRawTextStats();
         resetPipelineUI();
         switchTab('upload');
         document.getElementById('input-bot-name').focus();
@@ -2071,7 +2499,7 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
       });
 
       document.getElementById('input-raw-text').addEventListener('input', e => {
-        document.getElementById('raw-text-count').textContent = `${e.target.value.length.toLocaleString()} અક્ષરો`;
+        updateRawTextStats();
       });
 
       document.getElementById('btn-start-train').addEventListener('click', () => runAutoTrain(false));
@@ -2179,6 +2607,191 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
 
       // Modal
       document.getElementById('confirm-cancel-btn').addEventListener('click', () => { document.getElementById('confirm-modal').classList.add('hidden'); confirmCallback = null; });
+      // 🧠 1-Tap Master Gujarati Knowledge Loader
+      const btnLoadMaster = document.getElementById('btn-load-master-brain');
+      if (btnLoadMaster) {
+        btnLoadMaster.addEventListener('click', () => {
+          const nameInput = document.getElementById('input-bot-name');
+          if (nameInput && !nameInput.value.trim()) nameInput.value = 'ગુજરાતી માસ્ટર મિની-મગજ AI';
+          const rawEl = document.getElementById('input-raw-text');
+          rawEl.value = MASTER_GUJARATI_KNOWLEDGE;
+          updateRawTextStats();
+          showToast('30-વિષય ગુજરાતી માસ્ટર ડેટા લોડ થયો! હવે "ઓટો-ટ્રેન કરો" દબાવો.', 'success');
+        });
+      }
+
+      // ⚡ Built-in AI Q&A Factory Generator
+      const btnFactory = document.getElementById('btn-qa-factory-run');
+      if (btnFactory) {
+        btnFactory.addEventListener('click', async () => {
+          const topic = (document.getElementById('qa-factory-topic').value || '').trim();
+          const count = parseInt(document.getElementById('qa-factory-count').value || '20', 10);
+          const statusEl = document.getElementById('qa-factory-status');
+          if (!topic) { showToast('પહેલાં કોઈ વિષય લખો!', 'error'); return; }
+
+          const apiKey = (settings.geminiKey || '').trim();
+          const rawEl = document.getElementById('input-raw-text');
+          btnFactory.disabled = true;
+
+          if (!apiKey || !navigator.onLine) {
+            const offlineBlocks = [
+              `વિષય: ${topic} — મૂળ પરિચય\nપ્રશ્ન: ${topic} એટલે શું? તેની સરળ સમજ આપો.\nજવાબ: ${topic} એ એક મહત્વનો વિષય છે જેને પાયાના નિયમોથી સમજવાથી જીવનમાં સીધો ફાયદો થાય છે.`,
+              `વિષય: ${topic} — શરૂઆત કેવી રીતે કરવી\nપ્રશ્ન: ${topic} સાવ શરૂઆતથી કેવી રીતે શીખવું?\nજવાબ: ${topic} શીખવા માટે પહેલાં મૂળભૂત ખ્યાલો સમજો અને રોજ ૧૫ મિનિટ પ્રાયોગિક અભ્યાસ કરો.`,
+              `વિષય: ${topic} — શું કરવું (Do's)\nપ્રશ્ન: ${topic} માં સફળ થવા માટે કઈ બાબતોનું ધ્યાન રાખવું?\nજવાબ: નિયમિતતા, સ્પષ્ટ લક્ષ્ય અને સાચી દિશામાં અભ્યાસ ${topic} માં શ્રેષ્ઠ પરિણામ આપે છે.`,
+              `વિષય: ${topic} — શું ન કરવું (Don'ts)\nપ્રશ્ન: ${topic} માં કઈ ભૂલો ટાળવી જોઈએ?\nજવાબ: ઉતાવળ, અધૂરી માહિતી પર નિર્ણય અને નિયમિતતા તોડવી એ મુખ્ય ભૂલો છે.`
+            ].join('\n\n');
+            rawEl.value = (rawEl.value.trim() ? rawEl.value.trim() + '\n\n' : '') + offlineBlocks;
+            updateRawTextStats();
+            statusEl.textContent = '✅ ઓફલાઇન સ્ટાર્ટર બ્લોક ઉમેરાઈ ગયા (Settings માં Gemini API Key ઉમેરશો તો AI થી 20–40 ઊંડા Q&A બનશે).';
+            showToast('ઓફલાઇન સ્ટાર્ટર Q&A ઉમેરાયા!', 'info');
+            btnFactory.disabled = false;
+            return;
+          }
+
+          statusEl.textContent = `⏳ "${topic}" પર ${count} ગુજરાતી Q&A બની રહ્યા છે... થોડી સેકન્ડ રાહ જુઓ.`;
+          try {
+            const model = getActiveGeminiModel();
+            const prompt = `વિષય: ${topic}\nઆ વિષય પર બરાબર ${count} અલગ-અલગ, ઉચ્ચ-ગુણવત્તાના ગુજરાતી પ્રશ્ન-જવાબ બનાવો. Markdown ટેબલ કે \`---\` વગર માત્ર નીચેના સાદા ફોર્મેટમાં આપો (દરેક વચ્ચે 1 ખાલી લાઇન):\nવિષય: [પેટા-વિષય + કીવર્ડ્સ]\nપ્રશ્ન: [સામાન્ય માણસ પૂછે તેવા 2 રીતે પ્રશ્નો]\nજવાબ: [2-4 વાક્યોનો ટૂંકો, સચોટ અને વ્યવહારિક ગુજરાતી જવાબ]`;
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7 } })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error?.message || 'API Error');
+            const generated = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+            if (!generated) throw new Error('Empty response');
+            rawEl.value = (rawEl.value.trim() ? rawEl.value.trim() + '\n\n' : '') + generated;
+            updateRawTextStats();
+            statusEl.textContent = `✅ "${topic}" ના ${count} Q&A તૈયાર થઈને નીચે પેસ્ટ થઈ ગયા! હવે "ઓટો-ટ્રેન કરો" અથવા "ચાલુ Bot માં ઉમેરો" દબાવો.`;
+            showToast(`${count} Q&A સફળતાપૂર્વક બની ગયા!`, 'success');
+          } catch (err) {
+            statusEl.textContent = `❌ AI જનરેશનમાં એરર: ${err.message}`;
+            showToast('Q&A બનાવવામાં એરર આવી — Settings માં API Key ચકાસો.', 'error');
+          } finally {
+            btnFactory.disabled = false;
+          }
+        });
+      }
+
+      // 🎭 Custom Bot Instruction Save
+      const btnSaveInst = document.getElementById('btn-save-bot-instruction');
+      if (btnSaveInst) {
+        btnSaveInst.addEventListener('click', () => {
+          const bot = getActiveBot();
+          if (!bot) return;
+          bot.customInstruction = (document.getElementById('kb-bot-instruction').value || '').trim();
+          saveBots();
+          showToast(`"${bot.name}" માટે કસ્ટમ સૂચના સેવ થઈ ગઈ!`, 'success');
+        });
+      }
+
+      // 🧠 Learned Memory Manager (+ Add / Edit / Delete)
+      let editingMemId = null;
+      const btnAddMem = document.getElementById('btn-add-new-memory');
+      if (btnAddMem) {
+        btnAddMem.addEventListener('click', () => {
+          editingMemId = null;
+          activeTeachIdx = -1;
+          const teachModalEl = document.getElementById('teach-modal');
+          document.getElementById('teach-question-input').value = '';
+          document.getElementById('teach-answer-input').value = '';
+          teachModalEl.classList.remove('hidden');
+          document.getElementById('teach-question-input').focus();
+        });
+      }
+      const memListEl = document.getElementById('kb-memories-list');
+      if (memListEl) {
+        memListEl.addEventListener('click', e => {
+          const bot = getActiveBot();
+          if (!bot) return;
+          const delBtn = e.target.closest('[data-del-mem]');
+          if (delBtn) {
+            const id = delBtn.dataset.delMem;
+            bot.chunks = bot.chunks.filter(c => c.id !== id);
+            const remainingMem = bot.chunks.filter(c => c.source === 'learned_memory.txt');
+            const doc = bot.documents.find(d => d.name === 'learned_memory.txt');
+            if (doc) {
+              if (remainingMem.length === 0) {
+                bot.documents = bot.documents.filter(d => d.name !== 'learned_memory.txt');
+              } else {
+                doc.text = remainingMem.map(c => c.text).join('\n\n');
+                doc.chars = doc.text.length;
+              }
+            }
+            bot.index = buildIndex(bot.chunks);
+            bot.totalWords = bot.chunks.reduce((s, c) => s + c.text.split(/\s+/).filter(Boolean).length, 0);
+            saveBots();
+            renderKnowledgeBase();
+            showToast('યાદ ડિલીટ થઈ અને બોટ ઓટો રી-ટ્રેન થઈ ગયો.', 'info');
+            return;
+          }
+          const editBtn = e.target.closest('[data-edit-mem]');
+          if (editBtn) {
+            const id = editBtn.dataset.editMem;
+            const ch = bot.chunks.find(c => c.id === id);
+            if (!ch) return;
+            editingMemId = id;
+            activeTeachIdx = -1;
+            const qm = ch.text.match(/પ્રશ્ન:\s*(.+)/);
+            const am = ch.text.match(/જવાબ:\s*([\s\S]+)/);
+            document.getElementById('teach-question-input').value = qm ? qm[1].trim() : '';
+            document.getElementById('teach-answer-input').value = am ? am[1].trim() : ch.text;
+            document.getElementById('teach-modal').classList.remove('hidden');
+            document.getElementById('teach-answer-input').focus();
+          }
+        });
+      }
+
+      // ✏️ Correction & Permanent Memory Modal Handlers
+      let activeTeachIdx = -1;
+      const teachModal = document.getElementById('teach-modal');
+      const teachQInput = document.getElementById('teach-question-input');
+      const teachAInput = document.getElementById('teach-answer-input');
+      function closeTeachModal() {
+        teachModal.classList.add('hidden');
+        activeTeachIdx = -1;
+        editingMemId = null;
+      }
+      document.getElementById('teach-cancel-btn').addEventListener('click', closeTeachModal);
+      document.getElementById('teach-cancel-x').addEventListener('click', closeTeachModal);
+      document.getElementById('teach-save-btn').addEventListener('click', () => {
+        const bot = getActiveBot();
+        const q = teachQInput.value.trim();
+        const a = teachAInput.value.trim();
+        if (!bot || !q || !a) { showToast('પ્રશ્ન અને સાચો જવાબ બંને લખો.', 'error'); return; }
+        if (editingMemId) {
+          bot.chunks = (bot.chunks || []).filter(c => c.id !== editingMemId);
+          editingMemId = null;
+        }
+        teachBotPermanent(bot, q, a, false);
+        if (activeTeachIdx >= 0 && bot.messages[activeTeachIdx]) {
+          bot.messages[activeTeachIdx].text = a;
+          bot.messages[activeTeachIdx].engine = '🧠 Learned Memory (સુધારેલું)';
+          bot.messages[activeTeachIdx].confidence = 99;
+          saveBots();
+        }
+        closeTeachModal();
+        renderChat();
+        renderKnowledgeBase();
+        showToast('✅ સાચો જવાબ કાયમ માટે યાદ રાખી લીધો અને બોટ રી-ટ્રેન થઈ ગયો!', 'success');
+      });
+
+      document.getElementById('chat-messages').addEventListener('click', e => {
+        const teachBtn = e.target.closest('[data-teach-idx]');
+        if (!teachBtn) return;
+        const idx = Number(teachBtn.dataset.teachIdx);
+        const bot = getActiveBot();
+        const msg = bot?.messages?.[idx];
+        if (!msg) return;
+        editingMemId = null;
+        activeTeachIdx = idx;
+        teachQInput.value = msg.query || '';
+        teachAInput.value = '';
+        teachModal.classList.remove('hidden');
+        teachAInput.focus();
+      });
+
       document.getElementById('confirm-ok-btn').addEventListener('click', () => { if (confirmCallback) confirmCallback(); document.getElementById('confirm-modal').classList.add('hidden'); confirmCallback = null; });
 
       // Settings & Export
@@ -2188,13 +2801,61 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
       document.getElementById('btn-save-settings').addEventListener('click', () => {
         settings.geminiKey = document.getElementById('input-gemini-key').value.trim();
         settings.geminiModel = document.getElementById('select-gemini-model').value;
+        settings.customGeminiModel = (document.getElementById('input-custom-gemini-model')?.value || '').trim();
         settings.voiceLang = document.getElementById('select-voice-lang').value;
         settings.voiceRate = Number(document.getElementById('range-voice-rate').value) || 1.0;
         settings.chunkSize = Number(document.getElementById('range-chunk-size').value) || 380;
         settings.topK = Number(document.getElementById('range-top-k').value) || 3;
         safeSetStorage(SETTINGS_KEY, settings);
-        showToast('સેટિંગ્સ સેવ થઈ ગયા!', 'success');
+        showToast(`સેટિંગ્સ સેવ! ચાલુ મોડેલ: ${getActiveGeminiModel()}`, 'success');
       });
+
+      const btnFetchModels = document.getElementById('btn-fetch-models');
+      if (btnFetchModels) {
+        btnFetchModels.addEventListener('click', async () => {
+          const apiKey = (document.getElementById('input-gemini-key').value || settings.geminiKey || '').trim();
+          if (!apiKey) {
+            showToast('પહેલા ઉપર તમારી Gemini API Key નાખો.', 'error');
+            return;
+          }
+          if (!navigator.onLine) {
+            showToast('લાઇવ મોડેલ્સ લોડ કરવા માટે ઇન્ટરનેટ ચાલુ રાખો.', 'error');
+            return;
+          }
+          btnFetchModels.disabled = true;
+          btnFetchModels.textContent = '⏳ લોડ થાય છે...';
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const liveModels = (data.models || [])
+              .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+              .map(m => ({ id: (m.name || '').replace(/^models\//, ''), label: m.displayName || (m.name || '').replace(/^models\//, '') }))
+              .filter(m => m.id && m.id.includes('gemini'));
+            if (liveModels.length === 0) throw new Error('કોઈ Gemini મોડેલ મળ્યું નહીં');
+            const sel = document.getElementById('select-gemini-model');
+            const prevVal = sel.value;
+            sel.innerHTML = '';
+            const grp = document.createElement('optgroup');
+            grp.label = `✅ તમારી API Key પર ચાલુ મોડેલ્સ (${liveModels.length})`;
+            liveModels.forEach(m => {
+              const opt = document.createElement('option');
+              opt.value = m.id;
+              opt.textContent = `${m.id} (${m.label})`;
+              grp.appendChild(opt);
+            });
+            sel.appendChild(grp);
+            if (liveModels.some(m => m.id === prevVal)) sel.value = prevVal;
+            else sel.value = liveModels[0].id;
+            showToast(`✅ ${liveModels.length} લાઇવ Gemini મોડેલ્સ લોડ થઈ ગયા!`, 'success');
+          } catch (err) {
+            showToast(`મોડેલ્સ લોડ ન થયા: ${err.message}`, 'error');
+          } finally {
+            btnFetchModels.disabled = false;
+            btnFetchModels.textContent = '🔄 લાઇવ મોડેલ્સ લોડ કરો';
+          }
+        });
+      }
 
       document.getElementById('btn-export-full-studio').addEventListener('click', exportFullOfflineStudio);
       document.getElementById('btn-export-html').addEventListener('click', () => {
@@ -2253,6 +2914,5 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
     }
   
   </script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js");}</script>
 </body>
 </html>
