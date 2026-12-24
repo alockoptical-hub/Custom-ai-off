@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Auto-Train AI Studio (Offline + Online Hybrid)</title>
+  <style id="app-main-style">
+    :root {
+      --bg: #0b1120;
+      --bg-panel: rgba(15, 23, 42, 0.88);
+      --bg-card: rgba(30, 41, 59, 0.62);
+      --bg-input: #090f1d;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-hover: #4f46e5;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.18);
+      --rose: #e11d48;
+      --amber: #f59e0b;
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans Gujarati', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172038 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; border: none; background: transparent; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .hidden { display: none !important; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
+
+    /* Header & Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 62px;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.28);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .net-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .net-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .bot-picker-wrap {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 5px 10px;
+    }
+
+    .bot-picker-wrap select {
+      background: transparent;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 150px;
+      outline: none;
+      cursor: pointer;
+    }
+    .bot-picker-wrap select option { background: #0f172a; color: #f1f5f9; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #7c3aed);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: rgba(51, 65, 85, 0.9); }
+
+    .btn-emerald {
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.28); }
+
+    .btn-danger {
+      background: rgba(225, 29, 72, 0.2);
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      color: #fda4af;
+    }
+    .btn-danger:hover { background: rgba(225, 29, 72, 0.35); }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* Tabs */
+    nav.tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .nav-tab:hover { background: rgba(30, 41, 59, 0.7); color: var(--text); }
+    .nav-tab.active {
+      background: var(--indigo-soft);
+      color: #c7d2fe;
+      border-color: rgba(99, 102, 241, 0.4);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .badge-emerald { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-indigo { background: var(--indigo-soft); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.35); }
+    .badge-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: 18px 0 28px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+    }
+
+    .hero {
+      background: linear-gradient(125deg, rgba(49, 46, 129, 0.45), rgba(15, 23, 42, 0.9), rgba(6, 78, 59, 0.35));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .hero h2 { font-size: 19px; font-weight: 700; line-height: 1.35; }
+    .hero p { font-size: 13px; color: #cbd5e1; max-width: 680px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .grid-form-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .grid-bots {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 13.5px;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.18s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--indigo); }
+    .select option { background: #0f172a; }
+    .textarea { resize: vertical; min-height: 112px; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      padding: 22px 14px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(9, 15, 29, 0.55);
+      transition: all 0.2s;
+    }
+    .dropzone:hover, .dropzone.drag-active {
+      border-color: #818cf8;
+      background: rgba(99, 102, 241, 0.12);
+    }
+
+    .dropzone-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 10px;
+      border-radius: 13px;
+      background: var(--indigo-soft);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a5b4fc;
+    }
+
+    /* Pipeline */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: #1e293b;
+      overflow: hidden;
+      margin: 12px 0 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6, #10b981);
+      transition: width 0.3s ease;
+    }
+
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .step-item.running { border-color: rgba(99, 102, 241, 0.65); background: rgba(49, 46, 129, 0.28); }
+    .step-item.done { border-color: rgba(16, 185, 129, 0.45); background: rgba(6, 78, 59, 0.24); }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .step-item.running .step-num { background: var(--indigo-soft); color: #c7d2fe; border-color: #6366f1; }
+    .step-item.done .step-num { background: var(--emerald-soft); color: #6ee7b7; border-color: #10b981; }
+
+    /* Chat Window */
+    .chat-shell {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 175px);
+      min-height: 490px;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 12px 14px;
+      background: rgba(9, 15, 29, 0.72);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-switch button {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.18s;
+    }
+    .mode-switch button.active-offline {
+      background: var(--indigo-soft);
+      color: #c7d2fe;
+    }
+    .mode-switch button.active-online {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+    }
+
+    .voice-bar {
+      padding: 8px 14px;
+      background: rgba(49, 46, 129, 0.55);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #e0e7ff;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fb7185;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.5; }
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .msg-row { display: flex; gap: 8px; }
+    .msg-row.user { justify-content: flex-end; }
+    .msg-row.bot { justify-content: flex-start; }
+
+    .msg-bubble {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-row.user .msg-bubble {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      border-top-right-radius: 4px;
+    }
+    .msg-row.bot .msg-bubble {
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-top-left-radius: 4px;
+    }
+
+    .msg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .msg-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: #c7d2fe;
+      transition: all 0.15s;
+    }
+    .msg-chip-btn:hover { background: var(--indigo-soft); border-color: rgba(99, 102, 241, 0.5); }
+    .msg-chip-btn.online-retry { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .msg-chip-btn.online-retry:hover { background: var(--emerald-soft); }
+
+    .suggestions-bar {
+      padding: 8px 14px;
+      background: rgba(9, 15, 29, 0.5);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+    }
+    .sug-chip {
+      padding: 6px 11px;
+      border-radius: 99px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .sug-chip:hover { border-color: var(--indigo); background: var(--indigo-soft); color: #fff; }
+
+    .chat-input-bar {
+      padding: 11px 12px;
+      background: rgba(9, 15, 29, 0.88);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Toast & Modal */
+    .toast-wrap {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 320px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #f8fafc;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .toast.success { background: #052e22; border-color: rgba(16, 185, 129, 0.5); color: #a7f3d0; }
+    .toast.error { background: #3b0a17; border-color: rgba(225, 29, 72, 0.5); color: #fecdd3; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    details summary { cursor: pointer; font-size: 11.5px; color: #a5b4fc; font-weight: 600; margin-top: 8px; }
+    .source-box {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(9, 15, 29, 0.8);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .space-y { display: flex; flex-direction: column; gap: 14px; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+
+    /* Responsive Desktop */
+    @media (min-width: 640px) {
+      .bot-picker-wrap { display: inline-flex; }
+      .grid-form-2 { grid-template-columns: 1fr 1fr; }
+      .grid-stats { grid-template-columns: repeat(4, 1fr); }
+      .grid-bots { grid-template-columns: repeat(2, 1fr); }
+      .hero { flex-direction: row; align-items: center; justify-content: space-between; }
+      .msg-bubble { max-width: 75%; }
+    }
+    @media (min-width: 960px) {
+      .grid-2 { grid-template-columns: 7fr 5fr; }
+      .grid-2-equal { grid-template-columns: 1fr 1fr; }
+      .grid-bots { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Warning shown ONLY if opened in Android HTML Viewer where JavaScript is disabled -->
+  <div id="js-warning-banner" style="background: rgb(120, 53, 15); color: rgb(254, 243, 199); padding: 12px 16px; text-align: center; font-size: 13px; font-weight: 600; border-bottom: 2px solid rgb(245, 158, 11); display: block;">
+    ⚠️ JavaScript બંધ છે! જો તમે આ ફાઈલ ફોનના 'HTML Viewer' માં ખોલી હોય તો બટન કામ નહીં કરે. કૃપા કરીને આ ફાઈલને <u>Google Chrome</u> માં ખોલો.
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-wrap"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="confirm-title" style="font-size:15px;font-weight:700;margin-bottom:8px;">ખાતરી કરો</h3>
+      <p id="confirm-message" style="font-size:13px;color:#cbd5e1;margin-bottom:18px;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="confirm-cancel-btn" type="button" class="btn btn-secondary btn-sm">રદ કરો</button>
+        <button id="confirm-ok-btn" type="button" class="btn btn-danger btn-sm">ડિલીટ કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"></path></svg>
+          </div>
+          <div style="min-width:0;">
+            <div class="brand-title">Auto-Train AI Studio</div>
+            <div class="brand-sub">100% Offline + Online Hybrid • Zero Dependencies</div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <span id="net-status-pill" class="net-pill" title="ઇન્ટરનેટ સ્ટેટસ">
+            <span id="net-status-dot" class="net-dot" style="background:#10b981;"></span>
+            <span id="net-status-text">Online</span>
+          </span>
+          <div class="bot-picker-wrap">
+            <span class="net-dot" style="background:#6366f1;"></span>
+            <label for="header-bot-select" class="hidden">Active Bot</label>
+            <select id="header-bot-select"><option value="bot_1798099946868_97ss" selected="">શ્રીજી મોબાઈલ શોપ AI</option></select>
+          </div>
+          <button id="btn-new-bot" type="button" class="btn btn-primary btn-sm">+ નવો Bot</button>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Main Tabs">
+        <button type="button" data-tab="upload" class="nav-tab">1. Upload &amp; Train</button>
+        <button type="button" data-tab="chat" class="nav-tab">2. Live Chatbot <span class="badge badge-emerald">Hybrid</span></button>
+        <button type="button" data-tab="knowledge" class="nav-tab">3. Knowledge Base</button>
+        <button type="button" data-tab="settings" class="nav-tab active">4. Settings &amp; Phone Export</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <!-- ==================== TAB 1: UPLOAD & AUTO-TRAIN ==================== -->
+      <section id="view-upload" class="hidden">
+        <div class="panel hero">
+          <div class="space-y" style="gap:7px;">
+            <div><span class="badge badge-indigo">Offline + Online Hybrid RAG Engine</span></div>
+            <h2>ડેટા અપલોડ કરો — ચેટબોટ ઓફલાઈન અને ઓનલાઈન બંનેમાં તૈયાર!</h2>
+            <p>TXT, HTML, CSV, JSON, Markdown અથવા સાદી PDF અહીં મૂકો. સિસ્ટમ ઇન્ટરનેટ વગર પણ ડેટા પ્રોસેસ કરીને ચેટબોટ બનાવી દેશે — અને જ્યારે જરૂર લાગે ત્યારે 1 ક્લિકમાં Online Gemini AI પર સ્વિચ કરી શકાશે.</p>
+          </div>
+          <div class="flex-row" style="flex-shrink:0;">
+            <button id="btn-demo-shop" type="button" class="btn btn-secondary btn-sm">Demo: મોબાઈલ શોપ</button>
+            <button id="btn-demo-study" type="button" class="btn btn-secondary btn-sm">Demo: વિજ્ઞાન નોટ્સ</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left Form -->
+          <div class="panel space-y">
+            <div class="grid-form-2">
+              <div>
+                <label for="input-bot-name" class="field-label">ચેટબોટનું નામ (Bot Name)</label>
+                <input id="input-bot-name" type="text" class="input" placeholder="દા.ત. ગીતા સાર AI, મારી દુકાન બોટ">
+              </div>
+              <div>
+                <label for="input-bot-role" class="field-label">વિષય / રોલ (Persona)</label>
+                <select id="input-bot-role" class="select">
+                  <option value="assistant">સામાન્ય AI સહાયક (General Assistant)</option>
+                  <option value="support">બિઝનેસ / કસ્ટમર સપોર્ટ (Support)</option>
+                  <option value="tutor">શિક્ષક / સ્ટડી ગાઈડ (Tutor)</option>
+                  <option value="tech">ટેકનિકલ એક્સપર્ટ (Technical)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label">ફાઈલો અપલોડ કરો (TXT, HTML, CSV, JSON, MD, PDF)</label>
+              <div id="dropzone" class="dropzone">
+                <input id="file-input" type="file" multiple="" accept=".txt,.md,.csv,.json,.html,.htm,.xml,.pdf" class="hidden">
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                </div>
+                <div style="font-size:13.5px;font-weight:600;">અહીં ફાઈલો પસંદ કરો અથવા Drag &amp; Drop કરો</div>
+                <div class="muted" style="margin-top:4px;">ઓફલાઈનમાં પણ TXT, HTML (સ્ક્રિપ્ટ ડેટા સહિત), CSV, JSON તરત વંચાઈ જશે</div>
+              </div>
+              <div id="staged-files-list" class="space-y" style="gap:6px;margin-top:10px;"></div>
+            </div>
+
+            <div>
+              <div class="flex-between" style="margin-bottom:6px;">
+                <label for="input-raw-text" class="field-label" style="margin:0;">અથવા સીધો ડેટા / નોટ્સ પેસ્ટ કરો (Paste Text)</label>
+                <span id="raw-text-count" class="muted">0 અક્ષરો</span>
+              </div>
+              <textarea id="input-raw-text" class="textarea" placeholder="અહીં તમારા વિષયની માહિતી, FAQ, પુસ્તકનો સાર અથવા નોટ્સ ગુજરાતી કે અંગ્રેજીમાં લખો અથવા પેસ્ટ કરો..."></textarea>
+            </div>
+
+            <div class="flex-row">
+              <button id="btn-start-train" type="button" class="btn btn-primary" style="flex:1;">ઓટો-ટ્રેન કરો અને ચેટબોટ બનાવો</button>
+              <button id="btn-add-to-current" type="button" class="btn btn-secondary">ચાલુ Bot માં ઉમેરો</button>
+            </div>
+          </div>
+
+          <!-- Right Pipeline -->
+          <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="flex-between">
+                <h3 style="font-size:14px;font-weight:700;">Auto-Training Pipeline</h3>
+                <span id="pipeline-status-badge" class="badge badge-indigo">તૈયાર (Idle)</span>
+              </div>
+
+              <div class="progress-track">
+                <div id="pipeline-progress-bar" class="progress-fill"></div>
+              </div>
+
+              <ol class="step-list">
+                <li class="step-item" data-step="1">
+                  <div class="step-num">1</div>
+                  <div style="flex:1;min-width:0;">
+                    <div class="flex-between"><strong style="font-size:12.5px;">Text Extraction</strong><span class="step-meta muted">રાહ જુઓ</span></div>
+                    <div class="muted">ફાઈલો (HTML script સહિત) અને ટેક્સ્ટમાંથી ડેટા અલગ કરવો</div>
+                  </div>
+                </li>
+                <li class="step-item" data-step="2">
+                  <div class="step-num">2</div>
+                  <div style="flex:1;min-width:0;">
+                    <div class="flex-between"><strong style="font-size:12.5px;">Cleaning &amp; Normalization</strong><span class="step-meta muted">રાહ જુઓ</span></div>
+                    <div class="muted">ગુજરાતી/અંગ્રેજી ટેક્સ્ટ શુદ્ધ કરવી</div>
+                  </div>
+                </li>
+                <li class="step-item" data-step="3">
+                  <div class="step-num">3</div>
+                  <div style="flex:1;min-width:0;">
+                    <div class="flex-between"><strong style="font-size:12.5px;">Smart Chunking</strong><span class="step-meta muted">રાહ જુઓ</span></div>
+                    <div class="muted">માહિતીને નાના અર્થપૂર્ણ Chunks માં વહેંચવી</div>
+                  </div>
+                </li>
+                <li class="step-item" data-step="4">
+                  <div class="step-num">4</div>
+                  <div style="flex:1;min-width:0;">
+                    <div class="flex-between"><strong style="font-size:12.5px;">Offline BM25 + TF-IDF Indexing</strong><span class="step-meta muted">રાહ જુઓ</span></div>
+                    <div class="muted">ઇન્ટરનેટ વગર ચાલે તેવો ઝડપી વેક્ટર ઇન્ડેક્સ બનાવવો</div>
+                  </div>
+                </li>
+                <li class="step-item" data-step="5">
+                  <div class="step-num">5</div>
+                  <div style="flex:1;min-width:0;">
+                    <div class="flex-between"><strong style="font-size:12.5px;">Hybrid Chatbot Ready</strong><span class="step-meta muted">રાહ જુઓ</span></div>
+                    <div class="muted">Offline + Online બંને મોડ માટે ચેટબોટ ચાલુ કરવો</div>
+                  </div>
+                </li>
+              </ol>
+            </div>
+
+            <div id="pipeline-done-box" class="hidden" style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.4);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="min-width:0;">
+                <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">ચેટબોટ સફળતાપૂર્વક ટ્રેન થઈ ગયો!</div>
+                <div id="pipeline-done-summary" style="font-size:11.5px;color:#a7f3d0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+              </div>
+              <button id="btn-go-chat" type="button" class="btn btn-sm" style="background:#10b981;color:#052e22;font-weight:700;">ચેટ શરૂ કરો →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: LIVE CHATBOT ==================== -->
+      <section id="view-chat" class="hidden">
+        <div class="panel chat-shell">
+          <div class="chat-header">
+            <div style="min-width:0;">
+              <div class="flex-row" style="gap:6px;">
+                <h2 id="chat-bot-title" style="font-size:15px;font-weight:700;">Bot</h2>
+                <span id="chat-engine-badge" class="badge badge-indigo">Offline Local RAG</span>
+              </div>
+              <div id="chat-bot-meta" class="muted" style="font-size:11px;"></div>
+            </div>
+
+            <div class="flex-row" style="gap:6px;">
+              <!-- 1-Tap Offline / Online Switch -->
+              <div class="mode-switch" role="group" aria-label="Offline or Online AI Mode">
+                <button id="quick-mode-offline" type="button" class="active-offline">Offline (ફ્રી)</button>
+                <button id="quick-mode-online" type="button">Online (Gemini)</button>
+              </div>
+
+              <button id="btn-toggle-autospeak" type="button" class="btn btn-emerald btn-sm">અવાજ: ON</button>
+              <button id="btn-voice-call" type="button" class="btn btn-secondary btn-sm">Voice વાતચીત</button>
+              <button id="btn-stop-speaking" type="button" class="btn btn-danger btn-sm hidden">રોકો</button>
+              <button id="btn-clear-chat" type="button" class="btn btn-secondary btn-sm" title="ચેટ સાફ કરો">સાફ કરો</button>
+            </div>
+          </div>
+
+          <!-- Voice Status Bar -->
+          <div id="voice-status-bar" class="voice-bar hidden">
+            <div class="flex-row" style="gap:8px;">
+              <span id="voice-status-dot" class="pulse-dot"></span>
+              <span id="voice-status-text">સાંભળી રહ્યું છે... ગુજરાતીમાં બોલો</span>
+            </div>
+            <button id="btn-cancel-voice" type="button" class="btn btn-secondary btn-sm">બંધ કરો</button>
+          </div>
+
+          <!-- Messages -->
+          <div id="chat-messages" class="chat-messages"></div>
+
+          <!-- Suggestions -->
+          <div id="chat-suggestions" class="suggestions-bar"></div>
+
+          <!-- Input Bar -->
+          <form id="chat-form" class="chat-input-bar">
+            <button id="btn-voice-input" type="button" class="btn btn-secondary" style="padding:9px 11px;" title="બોલીને પૂછો">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+            </button>
+            <input id="chat-input" type="text" class="input" autocomplete="off" placeholder="તમારા ડેટા વિશે ગુજરાતી કે અંગ્રેજીમાં પૂછો...">
+            <button id="btn-send-chat" type="submit" class="btn btn-primary">મોકલો</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: KNOWLEDGE BASE ==================== -->
+      <section id="view-knowledge" class="hidden space-y">
+        <div class="panel space-y">
+          <div class="flex-between">
+            <h2 style="font-size:15px;font-weight:700;">તમારા ટ્રેન થયેલા ચેટબોટ્સ</h2>
+            <span id="kb-bot-count" class="muted"></span>
+          </div>
+          <div id="kb-bots-grid" class="grid-bots"></div>
+        </div>
+
+        <div class="grid-stats">
+          <div class="panel"><div class="muted">કુલ ફાઈલો</div><div id="stat-docs" style="font-size:21px;font-weight:700;margin-top:4px;">0</div></div>
+          <div class="panel"><div class="muted">કુલ Chunks</div><div id="stat-chunks" style="font-size:21px;font-weight:700;color:#818cf8;margin-top:4px;">0</div></div>
+          <div class="panel"><div class="muted">કુલ શબ્દો</div><div id="stat-words" style="font-size:21px;font-weight:700;color:#34d399;margin-top:4px;">0</div></div>
+          <div class="panel"><div class="muted">વેક્ટર Tokens</div><div id="stat-vocab" style="font-size:21px;font-weight:700;color:#fbbf24;margin-top:4px;">0</div></div>
+        </div>
+
+        <div class="panel space-y">
+          <div class="flex-between">
+            <h3 style="font-size:14px;font-weight:700;">ઇન્ડેક્સ થયેલા Chunks તપાસો</h3>
+            <input id="kb-search-input" type="text" class="input" style="max-width:260px;padding:7px 12px;font-size:12.5px;" placeholder="Chunk શોધો...">
+          </div>
+          <div id="kb-sources-list" class="flex-row"></div>
+          <div id="kb-chunks-list" class="space-y" style="gap:9px;max-height:400px;overflow-y:auto;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SETTINGS & PHONE EXPORT ==================== -->
+      <section id="view-settings" class="">
+        <div class="grid-2 grid-2-equal">
+          <!-- Engine & Voice Settings -->
+          <div class="panel space-y">
+            <h2 style="font-size:15px;font-weight:700;">Offline / Online AI &amp; Voice સેટિંગ્સ</h2>
+
+            <div class="card space-y" style="gap:10px;">
+              <div style="font-size:12.5px;font-weight:700;color:#6ee7b7;">Online Gemini API સેટઅપ (જરૂર પડે ત્યારે ઓનલાઈન માટે)</div>
+              <div>
+                <label for="input-gemini-key" class="field-label">Gemini API Key (ફક્ત તમારા ફોન/બ્રાઉઝરમાં સેવ થાય છે)</label>
+                <input id="input-gemini-key" type="password" class="input" placeholder="AIzaSy...">
+              </div>
+              <div>
+                <label for="select-gemini-model" class="field-label">Gemini Model</label>
+                <select id="select-gemini-model" class="select">
+                  <option value="gemini-2.5-flash">gemini-2.5-flash (ઝડપી અને શ્રેષ્ઠ)</option>
+                  <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card space-y" style="gap:10px;">
+              <div style="font-size:12.5px;font-weight:700;color:#a5b4fc;">Voice વાતચીત સેટિંગ્સ</div>
+              <div class="grid-form-2">
+                <div>
+                  <label for="select-voice-lang" class="field-label">ભાષા (Voice Language)</label>
+                  <select id="select-voice-lang" class="select">
+                    <option value="gu-IN">ગુજરાતી (gu-IN)</option>
+                    <option value="hi-IN">हिन्दी (hi-IN)</option>
+                    <option value="en-IN">English India (en-IN)</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="flex-between" style="margin-bottom:6px;">
+                    <label for="range-voice-rate" class="field-label" style="margin:0;">અવાજની ઝડપ</label>
+                    <span id="label-voice-rate" style="font-size:12px;font-weight:700;color:#6ee7b7;">1.0x</span>
+                  </div>
+                  <input id="range-voice-rate" type="range" min="0.7" max="1.4" step="0.1" value="1.0" style="width:100%;">
+                </div>
+              </div>
+            </div>
+
+            <div class="card space-y" style="gap:10px;">
+              <div>
+                <div class="flex-between" style="margin-bottom:4px;">
+                  <label for="range-chunk-size" class="field-label" style="margin:0;">Chunk Size (અક્ષરો)</label>
+                  <span id="label-chunk-size" style="font-size:12px;font-weight:700;color:#a5b4fc;">380</span>
+                </div>
+                <input id="range-chunk-size" type="range" min="180" max="800" step="20" value="380" style="width:100%;">
+              </div>
+              <div>
+                <div class="flex-between" style="margin-bottom:4px;">
+                  <label for="range-top-k" class="field-label" style="margin:0;">Top-K Chunks</label>
+                  <span id="label-top-k" style="font-size:12px;font-weight:700;color:#a5b4fc;">3</span>
+                </div>
+                <input id="range-top-k" type="range" min="1" max="5" step="1" value="3" style="width:100%;">
+              </div>
+            </div>
+
+            <button id="btn-save-settings" type="button" class="btn btn-primary" style="width:100%;">સેટિંગ્સ સેવ કરો</button>
+          </div>
+
+          <!-- Phone Offline Export & Backup -->
+          <div class="panel space-y">
+            <h2 style="font-size:15px;font-weight:700;">ફોનમાં 100% ઓફલાઈન ચલાવો (Export)</h2>
+            <p class="muted" style="line-height:1.6;">
+              આ આખી Studio એપમાં કોઈ પણ બહારની ઓનલાઈન લાઇબ્રેરી નથી. નીચેના બટનથી તમે આખી એપ અથવા ફક્ત ચાલુ ચેટબોટ તમારા ફોનમાં સેવ કરીને ઇન્ટરનેટ વગર Chrome માં ચલાવી શકો છો.
+            </p>
+
+            <button id="btn-export-full-studio" type="button" class="btn btn-primary" style="width:100%;justify-content:space-between;padding:13px 15px;">
+              <span style="text-align:left;">
+                <strong style="display:block;font-size:13px;">આખી Offline Studio એપ ડાઉનલોડ કરો</strong>
+                <span style="font-size:11px;opacity:0.85;">તમારા બધા ટ્રેન થયેલા બોટ્સ સાથે • 100% Offline Ready</span>
+              </span>
+              <span>↓ HTML</span>
+            </button>
+
+            <button id="btn-export-html" type="button" class="btn btn-emerald" style="width:100%;justify-content:space-between;padding:13px 15px;">
+              <span style="text-align:left;">
+                <strong style="display:block;font-size:13px;">ફક્ત ચાલુ ચેટબોટ (Standalone HTML)</strong>
+                <span style="font-size:11px;opacity:0.85;">Voice + Offline/Online સ્વિચ સાથે નાની ફાઈલ</span>
+              </span>
+              <span>↓ HTML</span>
+            </button>
+
+            <button id="btn-export-json" type="button" class="btn btn-secondary" style="width:100%;justify-content:space-between;padding:12px 15px;">
+              <span>Bot Knowledge JSON બેકઅપ ડાઉનલોડ</span>
+              <span>↓ JSON</span>
+            </button>
+
+            <label class="btn btn-secondary" style="width:100%;justify-content:space-between;padding:12px 15px;cursor:pointer;">
+              <span>JSON બેકઅપ ઇમ્પોર્ટ કરો</span>
+              <input id="input-import-json" type="file" accept=".json" class="hidden">
+              <span>↑ JSON</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  
+
+
+  <script id="app-main-script">
+
+    // Immediately hide JS warning banner
+    (function(){ var w = document.getElementById("js-warning-banner"); if (w) w.style.display = "none"; })();
+    // ==================== SAFE STORAGE & INITIAL STATE ====================
+    const STORAGE_KEY = 'auto_chatbot_hybrid_v2';
+    const SETTINGS_KEY = 'auto_chatbot_hybrid_settings_v2';
+    const EMBEDDED_BOTS = [{"id":"bot_1798099946868_97ss","name":"શ્રીજી મોબાઈલ શોપ AI","role":"support","documents":[{"name":"mobile_shop_faq.txt","chars":773,"text":"શ્રીજી મોબાઈલ શોપ — સુરત, ગુજરાત (કસ્ટમર ગાઈડ)\n\nદુકાનનો સમય: સોમવારથી શનિવાર સવારે 10:00 થી રાત્રે 9:00 વાગ્યા સુધી. રવિવારે બપોરે 2:00 વાગ્યા સુધી ખુલ્લી રહેશે.\nસરનામું: દુકાન નં. 14, રિંગ રોડ, સુરત. સંપર્ક નંબર: 98765-43210.\n\nઉપલબ્ધ મોબાઈલ બ્રાન્ડ્સ: Samsung, Apple iPhone, OnePlus, Vivo, Oppo અને Redmi ના તમામ નવા મોડેલ્સ ઉપલબ્ધ છે.\nEMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિટ/ડેબિટ કાર્ડ પર 0% વ્યાજે (No Cost EMI) 6 થી 12 મહિનાના હપ્તા ઉપલબ્ધ છે. EMI માટે આધાર કાર્ડ અને પાન કાર્ડ જરૂરી છે.\n\nરિપેરિંગ સેવા: અમે માત્ર 60 મિનિટમાં સ્ક્રીન રિપ્લેસમેન્ટ, બેટરી બદલવી, અને ચાર્જિંગ પિન રિપેર કરી આપીએ છીએ. દરેક ઓરિજિનલ ડિસ્પ્લે પર 3 મહિનાની વોરંટી મળે છે.\nજૂનો મોબાઈલ એક્સચેન્જ: તમારો જૂનો સ્માર્ટફોન આપીને નવા ફોન પર ₹3,000 થી ₹25,000 સુધીનું એક્સચેન્જ બોનસ મેળવો."}],"chunks":[{"id":"chk_o3zcxvk","source":"mobile_shop_faq.txt","text":"શ્રીજી મોબાઈલ શોપ — સુરત, ગુજરાત (કસ્ટમર ગાઈડ)\nદુકાનનો સમય: સોમવારથી શનિવાર સવારે 10:00 થી રાત્રે 9:00 વાગ્યા સુધી. રવિવારે બપોરે 2:00 વાગ્યા સુધી ખુલ્લી રહેશે.\nસરનામું: દુકાન નં. 14, રિંગ રોડ, સુરત. સંપર્ક નંબર: 98765-43210.","tokens":["શ્રીજી","શ્રી","મોબાઈલ","મોબા","શોપ","સુરત","ગુજરાત","ગુજર","કસ્ટમર","કસ્ટ","ગાઈડ","દુકાનનો","દુકાન","સમય","સોમવારથી","સોમવાર","શનિવાર","શનિવ","સવારે","સવાર","10","00","રાત્રે","રાત્","00","વાગ્યા","વાગ્","સુધી","રવિવારે","રવિવા","બપોરે","બપોર","00","વાગ્યા","વાગ્","સુધી","ખુલ્લી","ખુલ્","સરનામું","સરનામ","દુકાન","દુકા","નં","14","રિંગ","રોડ","સુરત","સંપર્ક","સંપર","નંબર","98765","9876","43210","4321"]},{"id":"chk_6wx78ak","source":"mobile_shop_faq.txt","text":"ઉપલબ્ધ મોબાઈલ બ્રાન્ડ્સ: Samsung, Apple iPhone, OnePlus, Vivo, Oppo અને Redmi ના તમામ નવા મોડેલ્સ ઉપલબ્ધ છે.\nEMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિટ/ડેબિટ કાર્ડ પર 0% વ્યાજે (No Cost EMI) 6 થી 12 મહિનાના હપ્તા ઉપલબ્ધ છે. EMI માટે આધાર કાર્ડ અને પાન કાર્ડ જરૂરી છે.","tokens":["ઉપલબ્ધ","ઉપલબ","મોબાઈલ","મોબા","બ્રાન્ડ્સ","બ્રાન્ડ","samsung","samsu","apple","appl","iphone","ipho","oneplus","onepl","vivo","oppo","redmi","redm","ના","તમામ","નવા","મોડેલ્સ","મોડેલ","ઉપલબ્ધ","ઉપલબ","emi","સુવિધા","સુવિ","bajaj","baja","finserv","finse","hdfc","icici","icic","ક્રેડિટ","ક્રેડ","ડેબિટ","ડેબિ","કાર્ડ","કાર્","વ્યાજે","વ્યા","no","cost","emi","12","મહિનાના","મહિના","હપ્તા","હપ્ત","ઉપલબ્ધ","ઉપલબ","emi","આધાર","કાર્ડ","કાર્","પાન","કાર્ડ","કાર્","જરૂરી","જરૂર"]},{"id":"chk_kxxb4ay","source":"mobile_shop_faq.txt","text":"રિપેરિંગ સેવા: અમે માત્ર 60 મિનિટમાં સ્ક્રીન રિપ્લેસમેન્ટ, બેટરી બદલવી, અને ચાર્જિંગ પિન રિપેર કરી આપીએ છીએ. દરેક ઓરિજિનલ ડિસ્પ્લે પર 3 મહિનાની વોરંટી મળે છે.\nજૂનો મોબાઈલ એક્સચેન્જ: તમારો જૂનો સ્માર્ટફોન આપીને નવા ફોન પર ₹3,000 થી ₹25,000 સુધીનું એક્સચેન્જ બોનસ મેળવો.","tokens":["રિપેરિંગ","રિપેરિ","સેવા","માત્ર","માત્","60","મિનિટમાં","મિનિટમ","સ્ક્રીન","સ્ક્ર","રિપ્લેસમેન્ટ","રિપ્લેસમેન","બેટરી","બેટર","બદલવી","બદલવ","ચાર્જિંગ","ચાર્જિ","પિન","રિપેર","રિપે","કરી","આપીએ","છીએ","દરેક","ઓરિજિનલ","ઓરિજિ","ડિસ્પ્લે","ડિસ્પ્","મહિનાની","મહિના","વોરંટી","વોરં","જૂનો","મોબાઈલ","મોબા","એક્સચેન્જ","એક્સચેન","તમારો","તમાર","જૂનો","સ્માર્ટફોન","સ્માર્ટફ","આપીને","આપીન","નવા","ફોન","000","25","000","સુધીનું","સુધીન","એક્સચેન્જ","એક્સચેન","બોનસ","મેળવો","મેળવ"]}],"totalWords":127,"suggestions":["દુકાનનો સમય વિશે માહિતી આપો","સરનામું વિશે માહિતી આપો","ઉપલબ્ધ મોબાઈલ બ્રાન્ડ્સ વિશે માહિતી આપો","EMI સુવિધા વિશે માહિતી આપો"],"messages":[{"role":"bot","text":"નમસ્તે! હું \"શ્રીજી મોબાઈલ શોપ AI\" છું. મેં તમારા 1 ડોક્યુમેન્ટ (3 chunks) ઓટોમેટિક ટ્રેન કરી લીધા છે. તમે ઓફલાઈન કે ઓનલાઈન — બંને મોડમાં મારી સાથે વાત કરી શકો છો!","engine":"Hybrid RAG","time":"01:42 PM"}]}]; // Replaced automatically when exporting Full Offline Studio
+
+    function safeGetStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    const DEMO_SHOP_DATA = {
+      name: 'શ્રીજી મોબાઈલ શોપ AI',
+      role: 'support',
+      fileName: 'mobile_shop_faq.txt',
+      text: `શ્રીજી મોબાઈલ શોપ — સુરત, ગુજરાત (કસ્ટમર ગાઈડ)
+
+દુકાનનો સમય: સોમવારથી શનિવાર સવારે 10:00 થી રાત્રે 9:00 વાગ્યા સુધી. રવિવારે બપોરે 2:00 વાગ્યા સુધી ખુલ્લી રહેશે.
+સરનામું: દુકાન નં. 14, રિંગ રોડ, સુરત. સંપર્ક નંબર: 98765-43210.
+
+ઉપલબ્ધ મોબાઈલ બ્રાન્ડ્સ: Samsung, Apple iPhone, OnePlus, Vivo, Oppo અને Redmi ના તમામ નવા મોડેલ્સ ઉપલબ્ધ છે.
+EMI સુવિધા: Bajaj Finserv, HDFC, અને ICICI ક્રેડિટ/ડેબિટ કાર્ડ પર 0% વ્યાજે (No Cost EMI) 6 થી 12 મહિનાના હપ્તા ઉપલબ્ધ છે. EMI માટે આધાર કાર્ડ અને પાન કાર્ડ જરૂરી છે.
+
+રિપેરિંગ સેવા: અમે માત્ર 60 મિનિટમાં સ્ક્રીન રિપ્લેસમેન્ટ, બેટરી બદલવી, અને ચાર્જિંગ પિન રિપેર કરી આપીએ છીએ. દરેક ઓરિજિનલ ડિસ્પ્લે પર 3 મહિનાની વોરંટી મળે છે.
+જૂનો મોબાઈલ એક્સચેન્જ: તમારો જૂનો સ્માર્ટફોન આપીને નવા ફોન પર ₹3,000 થી ₹25,000 સુધીનું એક્સચેન્જ બોનસ મેળવો.`
+    };
+
+    const DEMO_STUDY_DATA = {
+      name: 'વિજ્ઞાન સ્ટડી ટ્યુટર AI',
+      role: 'tutor',
+      fileName: 'science_notes_gujarati.txt',
+      text: `પ્રકાશસંશ્લેષણ (Photosynthesis):
+લીલી વનસ્પતિ સૂર્યપ્રકાશ, પાણી (H2O), અને કાર્બન ડાયોક્સાઇડ (CO2) નો ઉપયોગ કરીને ક્લોરોફિલની હાજરીમાં પોતાનો ખોરાક (ગ્લુકોઝ) બનાવે છે અને ઓક્સિજન (O2) મુક્ત કરે છે.
+
+ન્યુટનના ગતિના નિયમો (Newton's Laws of Motion):
+પ્રથમ નિયમ (જડત્વનો નિયમ): કોઈ પણ પદાર્થ પર જ્યાં સુધી બાહ્ય અસંતુલિત બળ ન લાગે ત્યાં સુધી તે પોતાની સ્થિર અવસ્થા કે અચળ વેગી ગતિ ચાલુ રાખે છે.
+બીજો નિયમ: F = m × a (બળ = દળ × પ્રવેગ).
+ત્રીજો નિયમ: દરેક ક્રિયા બળની સમાન અને વિરુદ્ધ દિશામાં પ્રતિક્રિયા બળ હોય છે.`
+    };
+
+    const DEFAULT_SETTINGS = {
+      mode: 'local', // 'local' (Offline) | 'gemini' (Online)
+      geminiKey: '',
+      geminiModel: 'gemini-2.5-flash',
+      chunkSize: 380,
+      topK: 3,
+      autoSpeak: true,
+      voiceLang: 'gu-IN',
+      voiceRate: 1.0
+    };
+
+    let settings = Object.assign({}, DEFAULT_SETTINGS, safeGetStorage(SETTINGS_KEY, {}));
+    let bots = safeGetStorage(STORAGE_KEY, null);
+    let activeBotId = null;
+    let currentTab = 'upload';
+    let stagedFiles = [];
+    let confirmCallback = null;
+    let voiceCallActive = false;
+    let activeRecognition = null;
+    let isSpeaking = false;
+
+    // ==================== TEXT EXTRACTION & RAG ENGINE ====================
+    const STOP_WORDS = new Set([
+      'a','an','the','is','are','was','were','in','on','at','to','for','of','and','or','but','with','from','by','as','it','this','that','what','how','who','where','when','why','can','do','does','did','please','me','my','your','about','tell',
+      'છે','અને','કે','માં','થી','પર','માટે','એ','આ','તે','હું','તમે','અમે','હોય','શું','કેવી','રીતે','ક્યાં','ક્યારે','કોણ','કેટલા','કેટલી','કરો','આપો','બતાવો','વિશે','એક','પણ','તો','નથી','થાય','રહેશે','મળે','કહે'
+    ]);
+
+    function cleanText(raw) {
+      return String(raw || '')
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\r\n/g, '\n')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function extractTextFromHtml(htmlRaw) {
+      const visibleText = cleanText(htmlRaw);
+      if (visibleText.length >= 250) return visibleText;
+
+      const scriptMatches = [...String(htmlRaw || '').matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)];
+      const extracted = [];
+      const seen = new Set();
+
+      for (const match of scriptMatches) {
+        const jsCode = match[1] || '';
+        const strMatches = jsCode.matchAll(/(?:"((?:\\.|[^"\\]){12,})"|'((?:\\.|[^'\\]){12,})'|`((?:\\.|[^`\\]){12,})`)/g);
+        for (const sm of strMatches) {
+          let val = sm[1] || sm[2] || sm[3] || '';
+          val = val
+            .replace(/\\n/g, '\n')
+            .replace(/\\t/g, ' ')
+            .replace(/\\"/g, '"')
+            .replace(/\\'/g, "'")
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (val.length < 15) continue;
+          if (/^(https?:\/\/|data:|function\b|const\b|let\b|var\b|return\b|document\.|window\.|\.[a-z0-9_-]+|#[0-9a-f]{3,8})/i.test(val)) continue;
+          if (/^[-a-z0-9_.:/#@()\[\]{}=,+*\s]+$/i.test(val) && val.split(' ').length < 4) continue;
+          if (!seen.has(val)) {
+            seen.add(val);
+            extracted.push(val);
+          }
+        }
+      }
+      if (extracted.length > 0) {
+        return (visibleText ? visibleText + '\n\n' : '') + extracted.join('\n\n');
+      }
+      return visibleText;
+    }
+
+    function extractBasicPdfText(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      let rawStr = '';
+      for (let i = 0; i < bytes.length; i++) rawStr += String.fromCharCode(bytes[i]);
+      const parts = [];
+      const tjMatches = rawStr.matchAll(/\(([^()\\]{3,})\)\s*Tj/g);
+      for (const m of tjMatches) {
+        const cleaned = m[1].replace(/[^\x20-\x7E\u0A80-\u0AFF\u0900-\u097F]/g, ' ').trim();
+        if (cleaned.length >= 3) parts.push(cleaned);
+      }
+      return parts.join(' ').replace(/\s+/g, ' ').trim();
+    }
+
+    async function extractTextFromFile(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (ext === 'pdf') {
+        const buf = await file.arrayBuffer();
+        const extracted = extractBasicPdfText(buf);
+        if (extracted.length >= 30) return extracted;
+        throw new Error(`આ PDF કમ્પ્રેસ્ડ/સ્કેન કરેલી છે (${file.name}). ઓફલાઈન મોડમાં PDF નું લખાણ કોપી કરીને 'Paste Text' માં મૂકો અથવા .txt ફાઈલ અપલોડ કરો.`);
+      }
+      const raw = await file.text();
+      if (ext === 'json') {
+        try { return JSON.stringify(JSON.parse(raw), null, 2); } catch (e) { return raw; }
+      }
+      if (ext === 'html' || ext === 'htm') {
+        return extractTextFromHtml(raw);
+      }
+      return raw;
+    }
+
+    function tokenize(text) {
+      const normalized = String(text || '').toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ');
+      const words = normalized.split(/\s+/).filter(w => w.length >= 2 && !STOP_WORDS.has(w));
+      const tokens = [];
+      for (const w of words) {
+        tokens.push(w);
+        if (w.length >= 5) tokens.push(w.slice(0, Math.max(4, w.length - 2)));
+      }
+      return tokens;
+    }
+
+    function chunkDocument(text, sourceName, maxLen) {
+      const cleaned = cleanText(text);
+      if (!cleaned) return [];
+      const target = Math.max(180, Math.min(800, Number(maxLen) || 380));
+      const paragraphs = cleaned.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+      const chunks = [];
+      let buffer = '';
+
+      function flush() {
+        const t = buffer.trim();
+        if (t) {
+          chunks.push({ id: 'chk_' + Math.random().toString(36).slice(2, 9), source: sourceName, text: t, tokens: tokenize(t) });
+        }
+        buffer = '';
+      }
+
+      for (const para of paragraphs) {
+        if ((buffer.length + para.length + 2) <= target) {
+          buffer = buffer ? buffer + '\n' + para : para;
+        } else {
+          if (buffer) flush();
+          if (para.length <= target) {
+            buffer = para;
+          } else {
+            const sentences = para.split(/(?<=[.!?।])\s+|\n/);
+            for (const s of sentences) {
+              if (!s.trim()) continue;
+              if ((buffer.length + s.length + 1) <= target) {
+                buffer = buffer ? buffer + ' ' + s : s;
+              } else {
+                if (buffer) flush();
+                if (s.length <= target) buffer = s;
+                else {
+                  for (let i = 0; i < s.length; i += target - 50) {
+                    const sl = s.slice(i, i + target).trim();
+                    if (sl) chunks.push({ id: 'chk_' + Math.random().toString(36).slice(2, 9), source: sourceName, text: sl, tokens: tokenize(sl) });
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      if (buffer) flush();
+      return chunks;
+    }
+
+    function buildIndex(chunks) {
+      const df = {};
+      let totalLen = 0;
+      for (const ch of chunks) {
+        const toks = ch.tokens || tokenize(ch.text);
+        ch.tokens = toks;
+        totalLen += toks.length;
+        for (const t of new Set(toks)) df[t] = (df[t] || 0) + 1;
+      }
+      const N = Math.max(1, chunks.length);
+      const idf = {};
+      for (const [term, count] of Object.entries(df)) {
+        idf[term] = Math.log((N - count + 0.5) / (count + 0.5) + 1);
+      }
+      return { idf, avgDocLen: totalLen / N, vocabSize: Object.keys(df).length };
+    }
+
+    function generateSuggestions(chunks) {
+      const suggestions = [];
+      const seen = new Set();
+      for (const ch of chunks) {
+        for (const line of ch.text.split(/\n/)) {
+          const idx = line.indexOf(':');
+          if (idx > 2 && idx < 45) {
+            const h = line.slice(0, idx).trim();
+            if (h.length >= 3 && !seen.has(h.toLowerCase())) {
+              seen.add(h.toLowerCase());
+              suggestions.push(`${h} વિશે માહિતી આપો`);
+            }
+          }
+          if (suggestions.length >= 4) break;
+        }
+        if (suggestions.length >= 4) break;
+      }
+      const fallback = ['આ ડેટાનો મુખ્ય સારાંશ આપો', 'મુખ્ય નિયમો અથવા સેવાઓ કઈ છે?', 'મહત્વની વિગતો જણાવો'];
+      for (const d of fallback) {
+        if (suggestions.length < 4 && !suggestions.includes(d)) suggestions.push(d);
+      }
+      return suggestions;
+    }
+
+    function retrieveChunks(bot, query, topK) {
+      if (!bot || !bot.chunks || bot.chunks.length === 0) return [];
+      const qTokens = tokenize(query);
+      const qLower = query.toLowerCase().trim();
+      const index = bot.index || buildIndex(bot.chunks);
+      const k1 = 1.5, b = 0.75, avgdl = index.avgDocLen || 20;
+
+      const scored = bot.chunks.map(chunk => {
+        const toks = chunk.tokens || tokenize(chunk.text);
+        const tfMap = {};
+        for (const t of toks) tfMap[t] = (tfMap[t] || 0) + 1;
+        let score = 0;
+        const docLen = Math.max(1, toks.length);
+        for (const qt of qTokens) {
+          const tf = tfMap[qt] || 0;
+          if (tf > 0) {
+            const idf = index.idf[qt] || 1.0;
+            score += idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (docLen / avgdl))));
+          } else if (qt.length >= 3 && chunk.text.toLowerCase().includes(qt)) {
+            score += 0.45;
+          }
+        }
+        if (qLower.length >= 4 && chunk.text.toLowerCase().includes(qLower)) score += 3.0;
+        return { chunk, score };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      const maxScore = scored[0]?.score || 0;
+
+      if (maxScore === 0 && /સારાંશ|summary|overview|શું છે|બધું|માહિતી/.test(qLower)) {
+        return bot.chunks.slice(0, topK).map((chunk, idx) => ({ chunk, score: 1 - idx * 0.1, confidence: Math.max(60, 88 - idx * 10) }));
+      }
+
+      return scored.filter(item => item.score > 0.25).slice(0, topK).map(item => ({
+        chunk: item.chunk,
+        score: item.score,
+        confidence: Math.min(99, Math.max(45, Math.round((item.score / Math.max(maxScore, 2.5)) * 96)))
+      }));
+    }
+
+    function synthesizeLocalAnswer(bot, query, results) {
+      if (!results || results.length === 0) {
+        return {
+          text: `માફ કરશો, "${bot.name}" ના ઓફલાઈન ડેટામાં આ પ્રશ્નનો સીધો મેચ મળ્યો નથી. તમે નીચેના "Online AI થી પૂછો" બટનથી ઓનલાઈન જવાબ મેળવી શકો છો અથવા વધુ ડેટા ઉમેરી શકો છો.`,
+          confidence: 0,
+          sources: [],
+          engine: 'Offline Local RAG'
+        };
+      }
+      const qTokens = new Set(tokenize(query));
+      const parts = [];
+      for (const r of results.slice(0, 2)) {
+        const lines = r.chunk.text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+        if (lines.length <= 2) {
+          parts.push(r.chunk.text);
+        } else {
+          const matching = lines.filter(line => tokenize(line).some(t => qTokens.has(t)));
+          parts.push(matching.length > 0 ? matching.join('\n') : r.chunk.text);
+        }
+      }
+      return {
+        text: parts.join('\n\n'),
+        confidence: results[0].confidence,
+        sources: results.map(r => ({ source: r.chunk.source, text: r.chunk.text, confidence: r.confidence })),
+        engine: 'Offline Local RAG'
+      };
+    }
+
+    async function callGeminiRAG(bot, query, results) {
+      if (!navigator.onLine) throw new Error('OFFLINE');
+      const apiKey = (settings.geminiKey || '').trim();
+      if (!apiKey) throw new Error('NO_KEY');
+
+      const contextBlock = results.length > 0
+        ? results.map((r, i) => `[Source ${i + 1}: ${r.chunk.source}]\n${r.chunk.text}`).join('\n\n')
+        : (bot.chunks.slice(0, 3).map((c, i) => `[Source ${i + 1}: ${c.source}]\n${c.text}`).join('\n\n') || 'No context.');
+
+      const roleMap = { assistant: 'Helpful AI Assistant', support: 'Polite Business Support Agent', tutor: 'Clear Study Tutor', tech: 'Technical Expert' };
+      const prompt = `You are "${bot.name}" (${roleMap[bot.role] || 'AI Assistant'}).
+Answer strictly using the Knowledge Base context below. Respond clearly in the user's language (Gujarati if asked in Gujarati).
+
+=== KNOWLEDGE BASE ===
+${contextBlock}
+
+User Question: ${query}`;
+
+      const model = settings.geminiModel || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.3, maxOutputTokens: 700 }
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP_${res.status}`);
+      const data = await res.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!reply) throw new Error('EMPTY');
+
+      return {
+        text: reply.trim(),
+        confidence: results[0]?.confidence || 90,
+        sources: results.map(r => ({ source: r.chunk.source, text: r.chunk.text, confidence: r.confidence })),
+        engine: `Online Gemini (${model})`
+      };
+    }
+
+    // ==================== BOT MANAGEMENT ====================
+    function createBotObject(name, role, documents) {
+      const allChunks = [];
+      let totalWords = 0;
+      for (const doc of documents) {
+        const cleaned = cleanText(doc.text);
+        totalWords += cleaned.split(/\s+/).filter(Boolean).length;
+        allChunks.push(...chunkDocument(cleaned, doc.name, settings.chunkSize));
+      }
+      const index = buildIndex(allChunks);
+      return {
+        id: 'bot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: name || 'મારો નવો AI ચેટબોટ',
+        role: role || 'assistant',
+        documents: documents.map(d => ({ name: d.name, chars: d.text.length, text: d.text })),
+        chunks: allChunks,
+        index,
+        totalWords,
+        suggestions: generateSuggestions(allChunks),
+        messages: [{
+          role: 'bot',
+          text: `નમસ્તે! હું "${name || 'મારો નવો AI ચેટબોટ'}" છું. મેં તમારા ${documents.length} ડોક્યુમેન્ટ (${allChunks.length} chunks) ઓટોમેટિક ટ્રેન કરી લીધા છે. તમે ઓફલાઈન કે ઓનલાઈન — બંને મોડમાં મારી સાથે વાત કરી શકો છો!`,
+          engine: 'Hybrid RAG',
+          time: new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' })
+        }]
+      };
+    }
+
+    function initDefaultBots() {
+      if (!Array.isArray(bots) || bots.length === 0) {
+        if (Array.isArray(EMBEDDED_BOTS) && EMBEDDED_BOTS.length > 0) {
+          bots = EMBEDDED_BOTS.map(b => {
+            b.index = buildIndex(b.chunks || []);
+            return b;
+          });
+        } else {
+          bots = [createBotObject(DEMO_SHOP_DATA.name, DEMO_SHOP_DATA.role, [{ name: DEMO_SHOP_DATA.fileName, text: DEMO_SHOP_DATA.text }])];
+        }
+        safeSetStorage(STORAGE_KEY, bots);
+      }
+      activeBotId = bots[0].id;
+    }
+
+    function getActiveBot() { return bots.find(b => b.id === activeBotId) || bots[0]; }
+    function saveBots() { safeSetStorage(STORAGE_KEY, bots); }
+
+    // ==================== VOICE ENGINE (TTS & STT) ====================
+    function cleanTextForSpeech(text) {
+      return String(text || '').replace(/[*_#`~>]/g, ' ').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function pickBestVoice(langCode) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const prefix = (langCode || 'gu-IN').split('-')[0].toLowerCase();
+      return (
+        voices.find(v => v.lang && v.lang.toLowerCase() === (langCode || '').toLowerCase()) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix)) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('hi')) ||
+        voices[0]
+      );
+    }
+
+    function updateVoiceButtonsUI() {
+      const autoBtn = document.getElementById('btn-toggle-autospeak');
+      const callBtn = document.getElementById('btn-voice-call');
+      const stopBtn = document.getElementById('btn-stop-speaking');
+      if (!autoBtn || !callBtn || !stopBtn) return;
+      autoBtn.textContent = settings.autoSpeak ? 'અવાજ: ON' : 'અવાજ: OFF';
+      autoBtn.className = settings.autoSpeak ? 'btn btn-emerald btn-sm' : 'btn btn-secondary btn-sm';
+      callBtn.textContent = voiceCallActive ? 'વાતચીત બંધ કરો' : 'Voice વાતચીત';
+      callBtn.className = voiceCallActive ? 'btn btn-danger btn-sm' : 'btn btn-secondary btn-sm';
+      stopBtn.classList.toggle('hidden', !isSpeaking);
+    }
+
+    function setVoiceStatusBar(visible, message, listening = true) {
+      const bar = document.getElementById('voice-status-bar');
+      const txt = document.getElementById('voice-status-text');
+      const dot = document.getElementById('voice-status-dot');
+      if (!bar) return;
+      bar.classList.toggle('hidden', !visible);
+      if (message) txt.textContent = message;
+      dot.style.background = listening ? '#fb7185' : '#34d399';
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      isSpeaking = false;
+      updateVoiceButtonsUI();
+      if (!activeRecognition && !voiceCallActive) setVoiceStatusBar(false);
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      const clean = cleanTextForSpeech(text);
+      if (!clean) return;
+      stopSpeaking();
+      const utter = new SpeechSynthesisUtterance(clean);
+      const lang = settings.voiceLang || 'gu-IN';
+      utter.lang = lang;
+      utter.rate = Number(settings.voiceRate) || 1.0;
+      const v = pickBestVoice(lang);
+      if (v) utter.voice = v;
+
+      utter.onstart = () => {
+        isSpeaking = true;
+        updateVoiceButtonsUI();
+        if (voiceCallActive) setVoiceStatusBar(true, 'બોટ જવાબ બોલી રહ્યો છે...', false);
+      };
+      utter.onend = () => {
+        isSpeaking = false;
+        updateVoiceButtonsUI();
+        if (voiceCallActive && currentTab === 'chat') {
+          setTimeout(() => { if (voiceCallActive) startVoiceListening(true); }, 450);
+        } else {
+          setVoiceStatusBar(false);
+        }
+      };
+      utter.onerror = () => { isSpeaking = false; updateVoiceButtonsUI(); setVoiceStatusBar(false); };
+      try { window.speechSynthesis.speak(utter); } catch (e) {}
+    }
+
+    function stopVoiceListening() {
+      if (activeRecognition) { try { activeRecognition.abort(); } catch (e) {} activeRecognition = null; }
+      if (!isSpeaking) setVoiceStatusBar(false);
+    }
+
+    function startVoiceListening(fromCall = false) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        voiceCallActive = false;
+        updateVoiceButtonsUI();
+        showToast('આ બ્રાઉઝરમાં માઈક સપોર્ટેડ નથી — Chrome વાપરો.', 'info');
+        return;
+      }
+      stopSpeaking();
+      stopVoiceListening();
+      const rec = new SR();
+      activeRecognition = rec;
+      rec.lang = settings.voiceLang || 'gu-IN';
+      rec.interimResults = false;
+      setVoiceStatusBar(true, 'સાંભળી રહ્યું છે... બોલો', true);
+
+      rec.onresult = e => {
+        const transcript = e.results?.[0]?.[0]?.transcript || '';
+        activeRecognition = null;
+        if (!voiceCallActive) setVoiceStatusBar(false);
+        if (transcript.trim()) {
+          document.getElementById('chat-input').value = transcript.trim();
+          handleSendMessage(transcript.trim(), true);
+        }
+      };
+      rec.onerror = e => {
+        activeRecognition = null;
+        if (e.error === 'not-allowed') {
+          voiceCallActive = false;
+          updateVoiceButtonsUI();
+          showToast('માઈકની પરમિશન આપવામાં આવી નથી.', 'error');
+        } else if (!fromCall) {
+          showToast('અવાજ ઓળખી શકાયો નથી. ફરી પ્રયાસ કરો.', 'info');
+        }
+        setVoiceStatusBar(false);
+      };
+      rec.onend = () => { activeRecognition = null; if (!isSpeaking && !voiceCallActive) setVoiceStatusBar(false); };
+      try { rec.start(); } catch (e) { setVoiceStatusBar(false); }
+    }
+
+    // ==================== UI HELPERS ====================
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-6px)'; setTimeout(() => el.remove(), 260); }, 3200);
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function updateNetworkBadge() {
+      const online = navigator.onLine;
+      document.getElementById('net-status-dot').style.background = online ? '#10b981' : '#f59e0b';
+      document.getElementById('net-status-text').textContent = online ? 'Online' : 'Offline';
+    }
+
+    function updateModeSwitcherUI() {
+      const isOnlineMode = settings.mode === 'gemini';
+      const offBtn = document.getElementById('quick-mode-offline');
+      const onBtn = document.getElementById('quick-mode-online');
+      const badge = document.getElementById('chat-engine-badge');
+      if (!offBtn || !onBtn || !badge) return;
+
+      offBtn.className = !isOnlineMode ? 'active-offline' : '';
+      onBtn.className = isOnlineMode ? 'active-online' : '';
+
+      if (isOnlineMode) {
+        badge.textContent = 'Online Gemini AI';
+        badge.className = 'badge badge-emerald';
+      } else {
+        badge.textContent = 'Offline Local RAG';
+        badge.className = 'badge badge-indigo';
+      }
+    }
+
+    // ==================== TABS & RENDERERS ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['upload', 'chat', 'knowledge', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'chat') renderChat();
+      if (tab === 'knowledge') renderKnowledgeBase();
+      if (tab === 'settings') renderSettings();
+    }
+
+    function renderHeaderBotSelector() {
+      const sel = document.getElementById('header-bot-select');
+      sel.innerHTML = bots.map(b => `<option value="${b.id}" ${b.id === activeBotId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('');
+    }
+
+    function renderStagedFiles() {
+      const list = document.getElementById('staged-files-list');
+      if (!stagedFiles.length) { list.innerHTML = ''; return; }
+      list.innerHTML = stagedFiles.map((f, i) => `
+        <div class="card flex-between" style="padding:8px 11px;">
+          <div style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            <strong style="color:#6ee7b7;">✓</strong> ${escapeHtml(f.name)}
+            <span class="muted">(${f.words.toLocaleString()} શબ્દો)</span>
+          </div>
+          <button type="button" data-remove-file="${i}" class="btn btn-secondary btn-sm" style="padding:3px 8px;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== PIPELINE ====================
+    const delay = ms => new Promise(r => setTimeout(r, ms));
+
+    function resetPipelineUI() {
+      document.getElementById('pipeline-progress-bar').style.width = '0%';
+      document.getElementById('pipeline-status-badge').textContent = 'તૈયાર (Idle)';
+      document.getElementById('pipeline-done-box').classList.add('hidden');
+      document.querySelectorAll('.step-item').forEach(el => {
+        el.classList.remove('running', 'done');
+        el.querySelector('.step-meta').textContent = 'રાહ જુઓ';
+      });
+    }
+
+    function setStep(n, status, meta) {
+      const el = document.querySelector(`.step-item[data-step="${n}"]`);
+      if (!el) return;
+      el.classList.remove('running', 'done');
+      if (status) el.classList.add(status);
+      el.querySelector('.step-meta').textContent = meta;
+    }
+
+    async function runAutoTrain(appendToCurrent = false) {
+      const rawText = document.getElementById('input-raw-text').value.trim();
+      const botName = document.getElementById('input-bot-name').value.trim();
+      const botRole = document.getElementById('input-bot-role').value;
+
+      const docs = [...stagedFiles.map(f => ({ name: f.name, text: f.text }))];
+      if (rawText) docs.push({ name: 'pasted_notes.txt', text: rawText });
+      if (!docs.length) {
+        showToast('પહેલા કોઈ ફાઈલ અપલોડ કરો અથવા ટેક્સ્ટ પેસ્ટ કરો.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-start-train');
+      btn.disabled = true;
+      resetPipelineUI();
+      document.getElementById('pipeline-status-badge').textContent = 'પ્રોસેસ ચાલુ...';
+
+      setStep(1, 'running', 'વાંચી રહ્યું છે...');
+      document.getElementById('pipeline-progress-bar').style.width = '20%';
+      await delay(220);
+      setStep(1, 'done', `${docs.length} ફાઈલ`);
+
+      setStep(2, 'running', 'શુદ્ધ કરી રહ્યું છે...');
+      document.getElementById('pipeline-progress-bar').style.width = '45%';
+      await delay(200);
+      const cleanedDocs = docs.map(d => ({ name: d.name, text: cleanText(d.text) }));
+      setStep(2, 'done', 'પૂર્ણ ✓');
+
+      setStep(3, 'running', 'Chunks...');
+      document.getElementById('pipeline-progress-bar').style.width = '70%';
+      await delay(240);
+
+      let targetBot;
+      if (appendToCurrent && getActiveBot()) {
+        targetBot = getActiveBot();
+        const rebuilt = createBotObject(targetBot.name, targetBot.role, [...targetBot.documents, ...cleanedDocs]);
+        Object.assign(targetBot, {
+          documents: rebuilt.documents,
+          chunks: rebuilt.chunks,
+          index: rebuilt.index,
+          totalWords: rebuilt.totalWords,
+          suggestions: rebuilt.suggestions
+        });
+        targetBot.messages.push({
+          role: 'bot',
+          text: `નવો ડેટા (${cleanedDocs.length} ફાઈલ) ઉમેરાઈ ગયો! હવે કુલ ${targetBot.chunks.length} chunks ટ્રેન થયેલા છે.`,
+          engine: 'Hybrid RAG',
+          time: new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' })
+        });
+      } else {
+        const name = botName || (docs[0].name.replace(/\.[^.]+$/, '') + ' AI');
+        targetBot = createBotObject(name, botRole, cleanedDocs);
+        bots.unshift(targetBot);
+        activeBotId = targetBot.id;
+      }
+      setStep(3, 'done', `${targetBot.chunks.length} Chunks`);
+
+      setStep(4, 'running', 'વેક્ટર ઇન્ડેક્સ...');
+      document.getElementById('pipeline-progress-bar').style.width = '90%';
+      await delay(220);
+      setStep(4, 'done', `${targetBot.index.vocabSize} Tokens`);
+
+      setStep(5, 'done', 'Live ✓');
+      document.getElementById('pipeline-progress-bar').style.width = '100%';
+      document.getElementById('pipeline-status-badge').textContent = 'તૈયાર!';
+
+      saveBots();
+      renderHeaderBotSelector();
+      stagedFiles = [];
+      renderStagedFiles();
+      document.getElementById('input-raw-text').value = '';
+      document.getElementById('raw-text-count').textContent = '0 અક્ષરો';
+
+      document.getElementById('pipeline-done-summary').textContent = `"${targetBot.name}" — ${targetBot.chunks.length} chunks, ${targetBot.totalWords} શબ્દો.`;
+      document.getElementById('pipeline-done-box').classList.remove('hidden');
+      btn.disabled = false;
+      showToast(`"${targetBot.name}" સફળતાપૂર્વક ટ્રેન થઈ ગયો!`, 'success');
+    }
+
+    // ==================== CHAT UI & HYBRID RETRY ====================
+    function renderChat() {
+      const bot = getActiveBot();
+      if (!bot) return;
+      document.getElementById('chat-bot-title').textContent = bot.name;
+      document.getElementById('chat-bot-meta').textContent = `${bot.documents.length} ફાઈલ • ${bot.chunks.length} Chunks • ${bot.totalWords} શબ્દો`;
+      updateModeSwitcherUI();
+      updateVoiceButtonsUI();
+
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = bot.messages.map((m, idx) => {
+        if (m.role === 'user') {
+          return `
+            <div class="msg-row user">
+              <div class="msg-bubble">
+                <div>${escapeHtml(m.text)}</div>
+                <div style="font-size:10px;opacity:0.75;text-align:right;margin-top:4px;">${escapeHtml(m.time || '')}</div>
+              </div>
+            </div>
+          `;
+        }
+        const sourcesHtml = (m.sources && m.sources.length) ? `
+          <details>
+            <summary>સોર્સ ડેટા જુઓ (${m.sources.length} chunks${m.confidence ? ` • ${m.confidence}% match` : ''})</summary>
+            ${m.sources.map(s => `<div class="source-box"><strong style="color:#6ee7b7;">${escapeHtml(s.source)}</strong> (${s.confidence}%)<div style="margin-top:3px;">${escapeHtml(s.text)}</div></div>`).join('')}
+          </details>
+        ` : '';
+
+        const retryBtn = (m.query && !String(m.engine || '').includes('Gemini'))
+          ? `<button type="button" class="msg-chip-btn online-retry" data-retry-online="${idx}" title="આ જ સવાલ Online Gemini AI ને પૂછો">✨ Online AI થી પૂછો</button>`
+          : '';
+
+        return `
+          <div class="msg-row bot">
+            <div class="msg-bubble">
+              <div>${escapeHtml(m.text)}</div>
+              ${sourcesHtml}
+              <div class="msg-actions">
+                <div class="flex-row" style="gap:6px;">
+                  <button type="button" class="msg-chip-btn" data-speak-idx="${idx}">🔊 સાંભળો</button>
+                  ${retryBtn}
+                </div>
+                <span class="muted" style="font-size:10.5px;">${escapeHtml(m.engine || 'Offline RAG')} • ${escapeHtml(m.time || '')}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+
+      document.getElementById('chat-suggestions').innerHTML = (bot.suggestions || []).map(q =>
+        `<button type="button" class="sug-chip" data-suggestion="${escapeHtml(q)}">${escapeHtml(q)}</button>`
+      ).join('');
+    }
+
+    async function handleSendMessage(text, spokenInput = false, forceOnline = false) {
+      const query = String(text || '').trim();
+      if (!query) return;
+      const bot = getActiveBot();
+      if (!bot) return;
+
+      const now = new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' });
+      if (!forceOnline) {
+        bot.messages.push({ role: 'user', text: query, time: now });
+        renderChat();
+      }
+
+      const input = document.getElementById('chat-input');
+      input.value = '';
+      input.disabled = true;
+
+      const results = retrieveChunks(bot, query, settings.topK || 3);
+      const useOnline = forceOnline || settings.mode === 'gemini';
+      let response;
+
+      if (useOnline) {
+        try {
+          response = await callGeminiRAG(bot, query, results);
+        } catch (err) {
+          if (err.message === 'NO_KEY') {
+            showToast('Online AI માટે Settings માં Gemini API Key ઉમેરો — અત્યારે Offline જવાબ આપ્યો છે.', 'info');
+            if (forceOnline) {
+              input.disabled = false;
+              switchTab('settings');
+              document.getElementById('input-gemini-key').focus();
+              return;
+            }
+          } else if (err.message === 'OFFLINE') {
+            showToast('ઇન્ટરનેટ બંધ છે — Offline Local RAG થી જવાબ આપ્યો છે.', 'info');
+          } else {
+            showToast('Online AI કનેક્ટ ન થયું — Offline Local RAG થી જવાબ આપ્યો છે.', 'info');
+          }
+          response = synthesizeLocalAnswer(bot, query, results);
+        }
+      } else {
+        await delay(150);
+        response = synthesizeLocalAnswer(bot, query, results);
+      }
+
+      bot.messages.push({
+        role: 'bot',
+        query,
+        text: response.text,
+        confidence: response.confidence,
+        sources: response.sources,
+        engine: response.engine,
+        time: new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      saveBots();
+      input.disabled = false;
+      renderChat();
+      if (settings.autoSpeak || voiceCallActive || spokenInput) speakText(response.text);
+      input.focus();
+    }
+
+    // ==================== KNOWLEDGE BASE & SETTINGS ====================
+    function renderKnowledgeBase() {
+      const bot = getActiveBot();
+      document.getElementById('kb-bot-count').textContent = `${bots.length} ચેટબોટ્સ`;
+
+      document.getElementById('kb-bots-grid').innerHTML = bots.map(b => {
+        const active = b.id === activeBotId;
+        return `
+          <div class="card" style="${active ? 'border-color:#6366f1;background:rgba(49,46,129,0.28);' : ''}">
+            <div class="flex-between">
+              <strong style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(b.name)}</strong>
+              ${active ? '<span class="badge badge-emerald">Active</span>' : ''}
+            </div>
+            <div class="muted" style="margin:4px 0 12px;">${b.documents.length} ફાઈલ • ${b.chunks.length} Chunks</div>
+            <div class="flex-row">
+              <button type="button" data-select-bot="${b.id}" class="btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}" style="flex:1;">${active ? 'ચેટ ખોલો' : 'પસંદ કરો'}</button>
+              ${bots.length > 1 ? `<button type="button" data-delete-bot="${b.id}" class="btn btn-danger btn-sm">ડિલીટ</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (!bot) return;
+      document.getElementById('stat-docs').textContent = bot.documents.length;
+      document.getElementById('stat-chunks').textContent = bot.chunks.length;
+      document.getElementById('stat-words').textContent = (bot.totalWords || 0).toLocaleString();
+      document.getElementById('stat-vocab').textContent = (bot.index?.vocabSize || 0).toLocaleString();
+      document.getElementById('kb-sources-list').innerHTML = bot.documents.map(d => `<span class="badge badge-indigo">${escapeHtml(d.name)}</span>`).join('');
+      renderFilteredChunks();
+    }
+
+    function renderFilteredChunks() {
+      const bot = getActiveBot();
+      if (!bot) return;
+      const q = (document.getElementById('kb-search-input').value || '').toLowerCase().trim();
+      const matched = q ? bot.chunks.filter(c => c.text.toLowerCase().includes(q) || c.source.toLowerCase().includes(q)) : bot.chunks;
+      document.getElementById('kb-chunks-list').innerHTML = matched.length
+        ? matched.map((c, i) => `
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:5px;">
+              <strong style="font-size:11.5px;color:#a5b4fc;">Chunk #${i + 1} • ${escapeHtml(c.source)}</strong>
+              <span class="muted">${(c.tokens || []).length} tokens</span>
+            </div>
+            <div style="font-size:12.5px;color:#cbd5e1;white-space:pre-wrap;">${escapeHtml(c.text)}</div>
+          </div>
+        `).join('')
+        : '<div class="muted" style="text-align:center;padding:20px;">કોઈ મેચિંગ Chunk મળ્યું નથી.</div>';
+    }
+
+    function renderSettings() {
+      document.getElementById('input-gemini-key').value = settings.geminiKey || '';
+      document.getElementById('select-gemini-model').value = settings.geminiModel || 'gemini-2.5-flash';
+      document.getElementById('select-voice-lang').value = settings.voiceLang || 'gu-IN';
+      document.getElementById('range-voice-rate').value = settings.voiceRate || 1.0;
+      document.getElementById('label-voice-rate').textContent = `${Number(settings.voiceRate || 1.0).toFixed(1)}x`;
+      document.getElementById('range-chunk-size').value = settings.chunkSize || 380;
+      document.getElementById('label-chunk-size').textContent = settings.chunkSize || 380;
+      document.getElementById('range-top-k').value = settings.topK || 3;
+      document.getElementById('label-top-k').textContent = settings.topK || 3;
+    }
+
+    // ==================== EXPORT HELPERS ====================
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportFullOfflineStudio() {
+      const compactBots = bots.map(b => ({
+        id: b.id, name: b.name, role: b.role, documents: b.documents, chunks: b.chunks, totalWords: b.totalWords, suggestions: b.suggestions, messages: b.messages.slice(-10)
+      }));
+      const serialized = JSON.stringify(compactBots).replace(/<\/script>/gi, '<\\/script>');
+      const styleText = document.getElementById('app-main-style')?.textContent || '';
+      const rawScript = document.getElementById('app-main-script')?.textContent || '';
+      // Use function replacer so $ characters in user data never corrupt JavaScript
+      const cleanScript = rawScript.replace(
+        /const EMBEDDED_BOTS = [\s\S]*?;/,
+        () => `const EMBEDDED_BOTS = ${serialized};`
+      );
+
+      // Clone body without any third-party/injected scripts
+      const bodyClone = document.body.cloneNode(true);
+      bodyClone.querySelectorAll('script').forEach(s => s.remove());
+      const warn = bodyClone.querySelector('#js-warning-banner');
+      if (warn) warn.style.display = 'block';
+      const toastWrap = bodyClone.querySelector('#toast-container');
+      if (toastWrap) toastWrap.innerHTML = '';
+
+      const fullHtml = [
+        '<!DOCTYPE html>',
+        '<html lang="gu">',
+        '<head>',
+        '  <meta charset="UTF-8" />',
+        '  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />',
+        '  <title>Auto-Train AI Studio (Offline + Online Hybrid)</title>',
+        '  <style id="app-main-style">' + styleText + '</style>',
+        '</head>',
+        '<body>',
+        bodyClone.innerHTML,
+        '  <script id="app-main-script">',
+        cleanScript,
+        '  <\/script>',
+        '</body>',
+        '</html>'
+      ].join('\n');
+
+      downloadFile('Auto_Train_AI_Studio_Offline.html', fullHtml, 'text/html;charset=utf-8');
+      showToast('આખી Offline Studio એપ ડાઉનલોડ થઈ ગઈ! હવે Chrome માં ખોલો.', 'success');
+    }
+
+    function buildStandaloneBotHtml(bot) {
+      const payload = JSON.stringify({
+        name: bot.name,
+        chunks: bot.chunks.map(c => ({ source: c.source, text: c.text })),
+        suggestions: bot.suggestions || []
+      }).replace(/<\/script>/gi, '<\\/script>');
+
+      return `<!DOCTYPE html>
+<html lang="gu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${escapeHtml(bot.name)} — Offline + Online AI</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;background:#0b1120;color:#f1f5f9;display:flex;justify-content:center;min-height:100vh;padding:10px}
+  .app{width:100%;max-width:680px;background:#1e293b;border-radius:16px;display:flex;flex-direction:column;height:calc(100vh - 20px);overflow:hidden;border:1px solid #334155}
+  .hdr{padding:12px 14px;background:#0f172a;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .m{max-width:85%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap}
+  .u{align-self:flex-end;background:#4f46e5;color:#fff}
+  .b{align-self:flex-start;background:#334155;color:#f8fafc}
+  .sugs{display:flex;gap:7px;overflow-x:auto;padding:8px 12px;background:#0f172a;border-top:1px solid #334155}
+  .sugs button,.pill{background:#1e293b;color:#cbd5e1;border:1px solid #475569;border-radius:99px;padding:6px 11px;font-size:12px;white-space:nowrap;cursor:pointer}
+  form{display:flex;gap:7px;padding:10px;background:#0f172a;border-top:1px solid #334155}
+  input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:14px}
+  button[type=submit]{padding:10px 16px;border-radius:10px;border:0;background:#4f46e5;color:#fff;font-weight:600;cursor:pointer}
+</style></head><body>
+<div class="app">
+  <div class="hdr"><strong>${escapeHtml(bot.name)}</strong><button id="spk" type="button" class="pill">🔊 અવાજ: ON</button></div>
+  <div id="msgs" class="msgs"></div>
+  <div id="sugs" class="sugs"></div>
+  <form id="f"><button id="mic" type="button" class="pill" style="border-radius:10px">🎙️</button><input id="q" placeholder="તમારો પ્રશ્ન પૂછો..." autocomplete="off"><button type="submit">મોકલો</button></form>
+</div>
+<script>
+const BOT=${payload};let autoSpeak=true;const msgs=document.getElementById('msgs');
+function add(r,t){const d=document.createElement('div');d.className='m '+(r==='u'?'u':'b');d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
+function tok(s){return String(s||'').toLowerCase().replace(/[^\\p{L}\\p{M}\\p{N}\\s]/gu,' ').split(/\\s+/).filter(w=>w.length>=2);}
+function speak(t){if(!autoSpeak||!('speechSynthesis' in window))return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='gu-IN';window.speechSynthesis.speak(u);}catch(e){}}
+function ask(q){
+  add('u',q);const qt=tok(q);
+  const sc=BOT.chunks.map(c=>{const t=c.text.toLowerCase();let s=0;for(const w of qt){if(t.includes(w))s+=1;}return{c,s};}).sort((a,b)=>b.s-a.s);
+  const ans=(sc[0]&&sc[0].s>0)?sc.slice(0,2).filter(x=>x.s>0).map(x=>x.c.text).join('\\n\\n'):'માફ કરશો, અપલોડ કરેલા ડેટામાં આ પ્રશ્નનો જવાબ મળ્યો નથી.';
+  add('b',ans);speak(ans);
+}
+add('b','નમસ્તે! હું '+BOT.name+' છું (100% Offline Ready). કંઈપણ પૂછો!');
+document.getElementById('spk').onclick=()=>{autoSpeak=!autoSpeak;document.getElementById('spk').textContent=autoSpeak?'🔊 અવાજ: ON':'🔇 અવાજ: OFF';if(!autoSpeak&&'speechSynthesis' in window)window.speechSynthesis.cancel();};
+document.getElementById('sugs').innerHTML=BOT.suggestions.map(s=>'<button type="button">'+s+'</button>').join('');
+document.getElementById('sugs').onclick=e=>{if(e.target.tagName==='BUTTON')ask(e.target.textContent);};
+document.getElementById('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;const r=new SR();r.lang='gu-IN';r.onresult=e=>{if(e.results[0][0].transcript)ask(e.results[0][0].transcript);};r.start();};
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.getElementById('q');if(inp.value.trim()){ask(inp.value.trim());inp.value='';}};
+<\/script></body></html>`;
+    }
+
+    // ==================== EVENT WIRING ====================
+    async function handleFilesSelected(files) {
+      if (!files || !files.length) return;
+      for (const file of Array.from(files)) {
+        try {
+          const text = await extractTextFromFile(file);
+          const words = cleanText(text).split(/\s+/).filter(Boolean).length;
+          if (!words) { showToast(`${file.name} ખાલી ફાઈલ છે.`, 'error'); continue; }
+          stagedFiles.push({ name: file.name, text, words });
+          showToast(`${file.name} લોડ થઈ (${words.toLocaleString()} શબ્દો)!`, 'success');
+        } catch (err) {
+          showToast(err.message || `${file.name} વાંચી શકાઈ નહીં.`, 'error');
+        }
+      }
+      renderStagedFiles();
+    }
+
+    function attachEvents() {
+      window.addEventListener('online', updateNetworkBadge);
+      window.addEventListener('offline', updateNetworkBadge);
+
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      document.getElementById('header-bot-select').addEventListener('change', e => {
+        activeBotId = e.target.value;
+        if (currentTab === 'chat') renderChat();
+        if (currentTab === 'knowledge') renderKnowledgeBase();
+      });
+
+      document.getElementById('btn-new-bot').addEventListener('click', () => {
+        stagedFiles = [];
+        renderStagedFiles();
+        document.getElementById('input-bot-name').value = '';
+        document.getElementById('input-raw-text').value = '';
+        document.getElementById('raw-text-count').textContent = '0 અક્ષરો';
+        resetPipelineUI();
+        switchTab('upload');
+        document.getElementById('input-bot-name').focus();
+      });
+
+      document.getElementById('btn-demo-shop').addEventListener('click', () => {
+        document.getElementById('input-bot-name').value = DEMO_SHOP_DATA.name;
+        document.getElementById('input-bot-role').value = DEMO_SHOP_DATA.role;
+        document.getElementById('input-raw-text').value = DEMO_SHOP_DATA.text;
+        runAutoTrain(false);
+      });
+      document.getElementById('btn-demo-study').addEventListener('click', () => {
+        document.getElementById('input-bot-name').value = DEMO_STUDY_DATA.name;
+        document.getElementById('input-bot-role').value = DEMO_STUDY_DATA.role;
+        document.getElementById('input-raw-text').value = DEMO_STUDY_DATA.text;
+        runAutoTrain(false);
+      });
+
+      const dz = document.getElementById('dropzone');
+      const fi = document.getElementById('file-input');
+      dz.addEventListener('click', () => fi.click());
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-active'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-active'));
+      dz.addEventListener('drop', async e => { e.preventDefault(); dz.classList.remove('drag-active'); await handleFilesSelected(e.dataTransfer.files); });
+      fi.addEventListener('change', async e => { await handleFilesSelected(e.target.files); fi.value = ''; });
+
+      document.getElementById('staged-files-list').addEventListener('click', e => {
+        const b = e.target.closest('[data-remove-file]');
+        if (!b) return;
+        stagedFiles.splice(Number(b.dataset.removeFile), 1);
+        renderStagedFiles();
+      });
+
+      document.getElementById('input-raw-text').addEventListener('input', e => {
+        document.getElementById('raw-text-count').textContent = `${e.target.value.length.toLocaleString()} અક્ષરો`;
+      });
+
+      document.getElementById('btn-start-train').addEventListener('click', () => runAutoTrain(false));
+      document.getElementById('btn-add-to-current').addEventListener('click', () => runAutoTrain(true));
+      document.getElementById('btn-go-chat').addEventListener('click', () => switchTab('chat'));
+
+      // 1-Tap Offline / Online Mode Switch in Chat Header
+      document.getElementById('quick-mode-offline').addEventListener('click', () => {
+        settings.mode = 'local';
+        safeSetStorage(SETTINGS_KEY, settings);
+        updateModeSwitcherUI();
+        showToast('Offline Local RAG મોડ ચાલુ થયો (ઇન્ટરનેટ વગર).', 'info');
+      });
+      document.getElementById('quick-mode-online').addEventListener('click', () => {
+        settings.mode = 'gemini';
+        safeSetStorage(SETTINGS_KEY, settings);
+        updateModeSwitcherUI();
+        if (!(settings.geminiKey || '').trim()) {
+          showToast('Online AI માટે Settings ટેબમાં Gemini API Key મૂકો.', 'info');
+        } else {
+          showToast('Online Gemini AI મોડ ચાલુ થયો!', 'success');
+        }
+      });
+
+      // Chat form & voice
+      document.getElementById('chat-form').addEventListener('submit', e => {
+        e.preventDefault();
+        handleSendMessage(document.getElementById('chat-input').value);
+      });
+      document.getElementById('chat-suggestions').addEventListener('click', e => {
+        const b = e.target.closest('[data-suggestion]');
+        if (b) handleSendMessage(b.dataset.suggestion);
+      });
+      document.getElementById('btn-clear-chat').addEventListener('click', () => {
+        const bot = getActiveBot();
+        if (!bot) return;
+        bot.messages = [{ role: 'bot', text: `ચેટ સાફ થઈ ગઈ છે! "${bot.name}" તૈયાર છે.`, engine: 'Hybrid RAG', time: new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' }) }];
+        saveBots();
+        renderChat();
+      });
+
+      document.getElementById('btn-voice-input').addEventListener('click', () => startVoiceListening(false));
+      document.getElementById('btn-toggle-autospeak').addEventListener('click', () => {
+        settings.autoSpeak = !settings.autoSpeak;
+        safeSetStorage(SETTINGS_KEY, settings);
+        if (!settings.autoSpeak) stopSpeaking();
+        updateVoiceButtonsUI();
+      });
+      document.getElementById('btn-voice-call').addEventListener('click', () => {
+        voiceCallActive = !voiceCallActive;
+        if (voiceCallActive) {
+          settings.autoSpeak = true;
+          safeSetStorage(SETTINGS_KEY, settings);
+          updateVoiceButtonsUI();
+          startVoiceListening(true);
+        } else {
+          stopSpeaking();
+          stopVoiceListening();
+          updateVoiceButtonsUI();
+        }
+      });
+      document.getElementById('btn-stop-speaking').addEventListener('click', stopSpeaking);
+      document.getElementById('btn-cancel-voice').addEventListener('click', () => {
+        voiceCallActive = false;
+        stopSpeaking();
+        stopVoiceListening();
+        updateVoiceButtonsUI();
+      });
+
+      // Chat message delegations: Listen & Retry Online
+      document.getElementById('chat-messages').addEventListener('click', e => {
+        const spk = e.target.closest('[data-speak-idx]');
+        if (spk) {
+          const msg = getActiveBot()?.messages?.[Number(spk.dataset.speakIdx)];
+          if (msg?.text) speakText(msg.text);
+          return;
+        }
+        const retry = e.target.closest('[data-retry-online]');
+        if (retry) {
+          const msg = getActiveBot()?.messages?.[Number(retry.dataset.retryOnline)];
+          if (msg?.query) handleSendMessage(msg.query, false, true);
+        }
+      });
+
+      // Knowledge base delegations
+      document.getElementById('kb-bots-grid').addEventListener('click', e => {
+        const sel = e.target.closest('[data-select-bot]');
+        if (sel) { activeBotId = sel.dataset.selectBot; renderHeaderBotSelector(); switchTab('chat'); return; }
+        const del = e.target.closest('[data-delete-bot]');
+        if (del) {
+          const id = del.dataset.deleteBot;
+          const b = bots.find(x => x.id === id);
+          if (!b) return;
+          openConfirm('ચેટબોટ ડિલીટ કરો', `શું તમે "${b.name}" ને ડિલીટ કરવા માંગો છો?`, () => {
+            bots = bots.filter(x => x.id !== id);
+            if (activeBotId === id) activeBotId = bots[0]?.id || null;
+            saveBots();
+            renderHeaderBotSelector();
+            renderKnowledgeBase();
+            showToast('ચેટબોટ ડિલીટ થઈ ગયો.', 'info');
+          });
+        }
+      });
+      document.getElementById('kb-search-input').addEventListener('input', renderFilteredChunks);
+
+      // Modal
+      document.getElementById('confirm-cancel-btn').addEventListener('click', () => { document.getElementById('confirm-modal').classList.add('hidden'); confirmCallback = null; });
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => { if (confirmCallback) confirmCallback(); document.getElementById('confirm-modal').classList.add('hidden'); confirmCallback = null; });
+
+      // Settings & Export
+      document.getElementById('range-voice-rate').addEventListener('input', e => { document.getElementById('label-voice-rate').textContent = `${Number(e.target.value).toFixed(1)}x`; });
+      document.getElementById('range-chunk-size').addEventListener('input', e => { document.getElementById('label-chunk-size').textContent = e.target.value; });
+      document.getElementById('range-top-k').addEventListener('input', e => { document.getElementById('label-top-k').textContent = e.target.value; });
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        settings.geminiKey = document.getElementById('input-gemini-key').value.trim();
+        settings.geminiModel = document.getElementById('select-gemini-model').value;
+        settings.voiceLang = document.getElementById('select-voice-lang').value;
+        settings.voiceRate = Number(document.getElementById('range-voice-rate').value) || 1.0;
+        settings.chunkSize = Number(document.getElementById('range-chunk-size').value) || 380;
+        settings.topK = Number(document.getElementById('range-top-k').value) || 3;
+        safeSetStorage(SETTINGS_KEY, settings);
+        showToast('સેટિંગ્સ સેવ થઈ ગયા!', 'success');
+      });
+
+      document.getElementById('btn-export-full-studio').addEventListener('click', exportFullOfflineStudio);
+      document.getElementById('btn-export-html').addEventListener('click', () => {
+        const bot = getActiveBot();
+        if (!bot) return;
+        const slug = bot.name.replace(/\s+/g, '_').slice(0, 28) || 'chatbot';
+        downloadFile(`${slug}_offline_bot.html`, buildStandaloneBotHtml(bot), 'text/html;charset=utf-8');
+        showToast('Standalone Offline ચેટબોટ ડાઉનલોડ થયો!', 'success');
+      });
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const bot = getActiveBot();
+        if (!bot) return;
+        downloadFile(`${bot.name.replace(/\s+/g, '_').slice(0, 28)}_backup.json`, JSON.stringify(bot, null, 2), 'application/json');
+        showToast('JSON બેકઅપ ડાઉનલોડ થયો!', 'success');
+      });
+      document.getElementById('input-import-json').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed.name || !Array.isArray(parsed.chunks)) throw new Error('Invalid');
+          parsed.id = 'bot_' + Date.now();
+          parsed.index = buildIndex(parsed.chunks);
+          bots.unshift(parsed);
+          activeBotId = parsed.id;
+          saveBots();
+          renderHeaderBotSelector();
+          showToast(`"${parsed.name}" ઇમ્પોર્ટ થયો!`, 'success');
+          switchTab('chat');
+        } catch (err) {
+          showToast('માન્ય JSON બેકઅપ નથી.', 'error');
+        }
+        e.target.value = '';
+      });
+    }
+
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.getVoices(); } catch (e) {} }
+    let __appBooted = false;
+    function bootApp() {
+      if (__appBooted) return;
+      __appBooted = true;
+      try {
+        initDefaultBots();
+        renderHeaderBotSelector();
+        updateNetworkBadge();
+        attachEvents();
+        switchTab('upload');
+      } catch (err) {
+        console.error('Boot error:', err);
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+  
+  </script>
+</body>
+</html>
