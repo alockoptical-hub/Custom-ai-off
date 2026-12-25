@@ -1,7 +1,8 @@
 {
+  "id": "./custom-ai-studio-v3",
   "name": "Auto-Train AI Studio",
   "short_name": "AI Studio",
-  "start_url": "./",
+  "start_url": "./?app=v3",
   "display": "standalone",
   "background_color": "#0b1120",
   "theme_color": "#6366f1",
