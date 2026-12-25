@@ -4253,7 +4253,7 @@ ${sourceSlice}`;
 
     let promptText = '';
     let temperature = 0.3;
-    let maxTokens = 1024;
+    let maxTokens = 2048;
     try {
       const bodyObj = JSON.parse((init && init.body) || '{}');
       const parts = bodyObj?.contents?.[0]?.parts || [];
@@ -4278,12 +4278,12 @@ ${sourceSlice}`;
         method: 'POST',
         headers,
         signal: ctrl.signal,
-        body: JSON.stringify({
+        body: JSON.stringify(Object.assign({
           model: modelId,
           messages: [{ role: 'user', content: promptText }],
           temperature,
-          max_tokens: maxTokens
-        })
+          max_tokens: Math.max(maxTokens, 2048)
+        }, cfg.provider === 'deepseek' ? { thinking: { type: 'disabled' } } : {}))
       });
 
       if (!res.ok) {
@@ -4295,7 +4295,8 @@ ${sourceSlice}`;
       }
 
       const data = await res.json();
-      const reply = (data?.choices?.[0]?.message?.content || '').trim();
+      const msgObj = data?.choices?.[0]?.message || {};
+      const reply = (msgObj.content || msgObj.reasoning_content || '').trim();
       const geminiShaped = {
         candidates: [{
           content: {
@@ -4421,7 +4422,7 @@ ${sourceSlice}`;
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: 'ફક્ત લખો: કનેક્શન સફળ!' }] }],
-            generationConfig: { temperature: 0.1, maxOutputTokens: 40 }
+            generationConfig: { temperature: 0.1, maxOutputTokens: 200 }
           })
         });
         if (!r.ok) {
@@ -4446,6 +4447,50 @@ ${sourceSlice}`;
 })();
 </script>
 <!-- MULTI-AI-PROVIDER-END -->
+
+<!-- QA-UI-FIX-START -->
+<style id="qa-ui-fix-style">
+  .qa-factory-fixed-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+  }
+  .qa-factory-fixed-row input[type="text"],
+  .qa-factory-fixed-row input:not([type]) {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    padding: 11px 13px !important;
+    font-size: 14px !important;
+    box-sizing: border-box !important;
+  }
+  .qa-factory-fixed-row select {
+    flex: 1 1 55% !important;
+    min-width: 160px !important;
+  }
+  .qa-factory-fixed-row button {
+    flex: 0 0 auto !important;
+  }
+</style>
+<script id="qa-ui-fix-script">
+(function() {
+  function fixQaInputLayout() {
+    document.querySelectorAll('select').forEach(sel => {
+      const hasQaOpt = Array.from(sel.options).some(o => /Q&A|સચોટ/i.test(o.textContent || ''));
+      if (!hasQaOpt) return;
+      const row = sel.parentElement;
+      if (row && row.querySelector('input')) {
+        row.classList.add('qa-factory-fixed-row');
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixQaInputLayout);
+  else fixQaInputLayout();
+  setTimeout(fixQaInputLayout, 600);
+})();
+</script>
+<!-- QA-UI-FIX-END -->
 
 </body>
 </html>
