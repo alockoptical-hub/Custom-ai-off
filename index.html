@@ -3311,5 +3311,772 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
 </script>
 <!-- GALAXY-LOGO-END -->
 
+<!-- ALL-IN-ONE-ULTRA-START -->
+<style id="all-in-one-ultra-style">
+  .sticky-gemini-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.9);
+    color: #cbd5e1;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .sticky-gemini-btn.is-on {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(14, 165, 233, 0.34));
+    border-color: #10b981;
+    color: #ecfdf5;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.4);
+  }
+  .sticky-gemini-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+  .sticky-gemini-btn.is-on .sticky-gemini-dot {
+    background: #10b981;
+    box-shadow: 0 0 8px #34d399;
+  }
+  .ultra-brain-card {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(99, 102, 241, 0.18));
+    border: 1px solid rgba(52, 211, 153, 0.42);
+  }
+  .ultra-brain-title {
+    font-weight: 800;
+    font-size: 14px;
+    background: linear-gradient(90deg, #34d399, #38bdf8, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .ultra-brain-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+  .ultra-brain-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .ai-deep-select {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.92);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .ultra-brain-status {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #6ee7b7;
+    min-height: 16px;
+  }
+  .ultra-badge-chip {
+    display: inline-block;
+    margin-top: 6px;
+    margin-right: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+  }
+  .pro-mini-toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.96);
+    color: #e0f2fe;
+    border: 1px solid #38bdf8;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    z-index: 9999;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    max-width: 90vw;
+    text-align: center;
+  }
+</style>
+<script id="all-in-one-ultra-script">
+(function() {
+  const LOCK_KEY = 'sticky_gemini_online_lock_v1';
+  const WORKING_MODEL_KEY = 'verified_working_gemini_model_v1';
+  const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-1.5-flash'];
+
+  const CONCEPT_GROUPS = [
+    ['સમય', 'ટાઈમ', 'ટાઇમ', 'ક્યારે', 'ખુલે', 'બંધ', 'time', 'timing', 'open', 'close', 'samay', 'kyare', 'khule', 'bandh', 'hours'],
+    ['ભાવ', 'કિંમત', 'પૈસા', 'રૂપિયા', 'ફી', 'રેટ', 'ખર્ચ', 'price', 'cost', 'rate', 'fee', 'bhav', 'kimat', 'ketla', 'paisa', 'rupiya'],
+    ['સરનામું', 'એડ્રેસ', 'ક્યાં', 'લોકેશન', 'જગ્યા', 'address', 'location', 'where', 'kya', 'sarnamu', 'map'],
+    ['સંપર્ક', 'નંબર', 'ફોન', 'મોબાઇલ', 'કોલ', 'વોટ્સએપ', 'contact', 'phone', 'number', 'call', 'whatsapp', 'mobile', 'sampark'],
+    ['ફાયદા', 'લાભ', 'ઉપયોગ', 'કેમ', 'મહત્વ', 'benefits', 'uses', 'why', 'fayda', 'labh', 'upyog', 'advantage'],
+    ['રીત', 'કેવી રીતે', 'પ્રક્રિયા', 'સ્ટેપ', 'how', 'process', 'steps', 'rit', 'kevi', 'rite', 'method'],
+    ['નિયમ', 'શરત', 'પોલિસી', 'વોરંટી', 'રિટર્ન', 'rules', 'policy', 'warranty', 'return', 'niyam', 'sharat'],
+    ['ઓફર', 'ડિસ્કાઉન્ટ', 'છૂટ', 'સ્કીમ', 'offer', 'discount', 'sale', 'chhut', 'scheme'],
+    ['નામ', 'કોણ', 'માલિક', 'સ્થાપક', 'name', 'who', 'owner', 'founder', 'naam', 'kon']
+  ];
+
+  const CONCEPT_MAP = {};
+  CONCEPT_GROUPS.forEach((grp, idx) => {
+    const tag = '__c' + idx;
+    grp.forEach(w => { CONCEPT_MAP[w.toLowerCase()] = tag; });
+  });
+
+  const JUNK_ANSWER_RE = /માફ કરશો|માહિતી મળી નથી|જવાબ મળ્યો નથી|સંબંધિત માહિતી નથી|API Error|HTTP_\d+|OFFLINE|NO_KEY|વિચારી રહ્યું છે|sorry.*no information|cannot find|not mentioned in the|undefined|\[object Object\]/i;
+  const TRIVIAL_Q_RE = /^(hi|hello|hey|ok|okay|thanks|thank you|bye|હા|ના|ઓકે|થેન્ક્સ|આભાર|હાય|હેલો|નમસ્તે|જય શ્રી કૃષ્ણ|કેમ છો)\W*$/i;
+
+  function notify(msg) {
+    if (typeof window.showToast === 'function') {
+      window.showToast(msg, 'info');
+      return;
+    }
+    const old = document.querySelector('.pro-mini-toast');
+    if (old) old.remove();
+    const d = document.createElement('div');
+    d.className = 'pro-mini-toast';
+    d.textContent = msg;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 3400);
+  }
+
+  function normalizeText(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function buildSemanticVector(text) {
+    const norm = normalizeText(text);
+    const vec = {};
+    if (!norm) return vec;
+    const words = norm.split(' ').filter(w => w.length >= 2);
+    words.forEach(w => {
+      vec['w:' + w] = (vec['w:' + w] || 0) + 1.4;
+      if (CONCEPT_MAP[w]) vec[CONCEPT_MAP[w]] = (vec[CONCEPT_MAP[w]] || 0) + 2.2;
+      for (const k in CONCEPT_MAP) {
+        if (k.length >= 3 && w.includes(k)) vec[CONCEPT_MAP[k]] = (vec[CONCEPT_MAP[k]] || 0) + 1.2;
+      }
+    });
+    const compact = norm.replace(/\s+/g, '_');
+    for (let i = 0; i <= compact.length - 3; i++) {
+      const g = 'g:' + compact.slice(i, i + 3);
+      vec[g] = (vec[g] || 0) + 0.65;
+    }
+    return vec;
+  }
+
+  function cosineSim(v1, v2) {
+    let dot = 0, n1 = 0, n2 = 0;
+    for (const k in v1) {
+      const a = v1[k];
+      n1 += a * a;
+      if (v2[k]) dot += a * v2[k];
+    }
+    for (const k in v2) n2 += v2[k] * v2[k];
+    if (!n1 || !n2) return 0;
+    return dot / (Math.sqrt(n1) * Math.sqrt(n2));
+  }
+
+  function getActiveBotAndStore() {
+    const storageKey = localStorage.getItem('auto_chatbot_hybrid_v2') ? 'auto_chatbot_hybrid_v2' : 'auto_chatbot_studio_bots_v1';
+    let bots = [];
+    try { bots = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch (_) {}
+    const sel = document.getElementById('header-bot-select');
+    const activeId = sel ? sel.value : (bots[0] && bots[0].id);
+    const bot = bots.find(b => b.id === activeId) || bots[0];
+    return { storageKey, bots, bot };
+  }
+
+  function isValidOriginalQA(q, a) {
+    const qClean = String(q || '').trim();
+    const aClean = String(a || '').trim();
+    if (qClean.length < 4 || aClean.length < 14) return false;
+    if (TRIVIAL_Q_RE.test(qClean)) return false;
+    if (JUNK_ANSWER_RE.test(aClean)) return false;
+    return true;
+  }
+
+  function cleanBotMemory(silent) {
+    const { storageKey, bots, bot } = getActiveBotAndStore();
+    if (!bot) return 0;
+    let removed = 0;
+
+    if (Array.isArray(bot.ultraBrain)) {
+      const seen = new Map();
+      const cleaned = [];
+      bot.ultraBrain.forEach(card => {
+        if (!card || !isValidOriginalQA(card.q, card.a)) {
+          removed++;
+          return;
+        }
+        const normQ = normalizeText(card.q);
+        if (seen.has(normQ)) {
+          const prevIdx = seen.get(normQ);
+          if (card.verified || card.a.length >= cleaned[prevIdx].a.length) {
+            cleaned[prevIdx] = card;
+          }
+          removed++;
+        } else {
+          seen.set(normQ, cleaned.length);
+          cleaned.push(card);
+        }
+      });
+      bot.ultraBrain = cleaned;
+    }
+
+    if (Array.isArray(bot.chunks)) {
+      const seenChunk = new Set();
+      const keptChunks = [];
+      bot.chunks.forEach(c => {
+        const txt = String((c && c.text) || '').trim();
+        const isAutoOrQa = /Ultra_Offline_Brain|AI_Deep_Trained|Gemini_Auto_Learned/i.test(String(c.source || ''));
+        if (isAutoOrQa && (txt.length < 16 || JUNK_ANSWER_RE.test(txt))) {
+          removed++;
+          return;
+        }
+        const key = normalizeText(txt).slice(0, 140);
+        if (key && seenChunk.has(key)) {
+          removed++;
+          return;
+        }
+        if (key) seenChunk.add(key);
+        keptChunks.push(c);
+      });
+      bot.chunks = keptChunks;
+    }
+
+    if (removed > 0) {
+      delete bot.index;
+      try { localStorage.setItem(storageKey, JSON.stringify(bots)); } catch (_) {}
+      if (!silent) notify(`🧹 ફિલ્ટરે ${removed} ખોટા/ડુપ્લિકેટ Q&A સાફ કરી ઓરિજનલ ડેટા સુરક્ષિત રાખ્યો!`);
+    } else if (!silent) {
+      notify('✅ બધો ડેટા એકદમ ચોખ્ખો અને ઓરિજનલ છે (કોઈ ખોટા Q&A નથી).');
+    }
+    return removed;
+  }
+
+  function autoSaveGeminiQA(question, answer) {
+    if (!isValidOriginalQA(question, answer)) return false;
+    const { storageKey, bots, bot } = getActiveBotAndStore();
+    if (!bot) return false;
+
+    const qClean = String(question).trim();
+    const aClean = String(answer).trim();
+    const qVec = buildSemanticVector(qClean);
+    bot.ultraBrain = Array.isArray(bot.ultraBrain) ? bot.ultraBrain : [];
+
+    let updatedExisting = false;
+    for (let i = 0; i < bot.ultraBrain.length; i++) {
+      const sim = cosineSim(qVec, buildSemanticVector(bot.ultraBrain[i].q));
+      if (sim >= 0.80) {
+        bot.ultraBrain[i].a = aClean;
+        bot.ultraBrain[i].verified = true;
+        bot.ultraBrain[i].updatedAt = Date.now();
+        if (!bot.ultraBrain[i].alts.includes(qClean) && bot.ultraBrain[i].q !== qClean) {
+          bot.ultraBrain[i].alts.push(qClean);
+        }
+        updatedExisting = true;
+        break;
+      }
+    }
+
+    if (!updatedExisting) {
+      bot.ultraBrain.push({
+        q: qClean,
+        alts: [qClean],
+        keywords: normalizeText(qClean).split(' ').filter(w => w.length >= 3).slice(0, 6),
+        a: aClean,
+        verified: true,
+        source: 'Gemini_Auto_Learned',
+        updatedAt: Date.now()
+      });
+    }
+
+    bot.chunks = Array.isArray(bot.chunks) ? bot.chunks : [];
+    const chunkText = `પ્રશ્ન: ${qClean}\nજવાબ: ${aClean}`;
+    const alreadyChunk = bot.chunks.some(c => normalizeText(c.text) === normalizeText(chunkText));
+    if (!alreadyChunk) {
+      bot.chunks.push({
+        id: 'gem_auto_' + Date.now(),
+        source: 'Gemini_Auto_Learned',
+        text: chunkText
+      });
+    }
+    delete bot.index;
+
+    try { localStorage.setItem(storageKey, JSON.stringify(bots)); } catch (_) {}
+    refreshBrainBadges();
+    notify(updatedExisting ? '✨ Gemini નો સુધારેલો જવાબ ઓફલાઇન બ્રેઇનમાં અપડેટ થયો!' : '🧠 Gemini નો જવાબ ઓફલાઇન બ્રેઇનમાં ઓટો-સેવ થયો!');
+    return true;
+  }
+
+  const origFetch = window.fetch.bind(window);
+  let discoveredModels = null;
+
+  async function fetchWithTimeout(url, opts, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await origFetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function discoverWorkingModels(apiKey) {
+    if (discoveredModels && discoveredModels.length) return discoveredModels;
+    try {
+      const r = await fetchWithTimeout(
+        'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey),
+        { method: 'GET' },
+        10000
+      );
+      if (r.ok) {
+        const j = await r.json();
+        const list = (j.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(n => /gemini/i.test(n) && !/embedding|vision|aqa/i.test(n));
+        list.sort((a, b) => (/flash/i.test(b) ? 1 : 0) - (/flash/i.test(a) ? 1 : 0));
+        if (list.length) discoveredModels = list;
+      }
+    } catch (_) {}
+    return discoveredModels || [];
+  }
+
+  function tryAutoLearnFromGeminiCall(initBody, responseClone) {
+    try {
+      if (!initBody || typeof initBody !== 'string') return;
+      const reqJson = JSON.parse(initBody);
+      const promptText = reqJson?.contents?.[0]?.parts?.[0]?.text || '';
+      if (/JSON Array|અલ્ટ્રા-સચોટ ગુજરાતી AI બ્રેઇન|નવા પ્રશ્ન-જવાબ/i.test(promptText)) return;
+      const qMatch = promptText.match(/User Question:\s*([^\n]+)/i) || promptText.match(/પ્રશ્ન:\s*([^\n]+)/i);
+      const userQ = qMatch ? qMatch[1].trim() : '';
+      if (!userQ) return;
+      responseClone.json().then(data => {
+        const reply = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+        if (reply) autoSaveGeminiQA(userQ, reply);
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  window.fetch = async function(input, init) {
+    const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    const m = urlStr.match(/^(https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/)([^:]+)(:generateContent\?key=)(.+)$/);
+    if (!m) return origFetch(input, init);
+
+    const prefix = m[1], requestedModel = decodeURIComponent(m[2]), mid = m[3], keyEnc = m[4];
+    const apiKey = decodeURIComponent(keyEnc);
+
+    let savedGood = '';
+    try { savedGood = localStorage.getItem(WORKING_MODEL_KEY) || ''; } catch (_) {}
+    const tried = new Set();
+    const candidates = [];
+    [savedGood, requestedModel, ...FALLBACK_MODELS].forEach(c => {
+      if (c && !tried.has(c)) { tried.add(c); candidates.push(c); }
+    });
+
+    let lastRes = null;
+    for (let i = 0; i < candidates.length; i++) {
+      const cand = candidates[i];
+      try {
+        const res = await fetchWithTimeout(prefix + encodeURIComponent(cand) + mid + keyEnc, init || {}, 25000);
+        if (res.ok) {
+          try { localStorage.setItem(WORKING_MODEL_KEY, cand); } catch (_) {}
+          tryAutoLearnFromGeminiCall(init && init.body, res.clone());
+          return res;
+        }
+        lastRes = res;
+        if (res.status === 401 || res.status === 403) return res;
+      } catch (_) {}
+    }
+
+    const liveList = await discoverWorkingModels(apiKey);
+    for (let i = 0; i < Math.min(liveList.length, 3); i++) {
+      const cand = liveList[i];
+      if (tried.has(cand)) continue;
+      tried.add(cand);
+      try {
+        const res = await fetchWithTimeout(prefix + encodeURIComponent(cand) + mid + keyEnc, init || {}, 25000);
+        if (res.ok) {
+          try { localStorage.setItem(WORKING_MODEL_KEY, cand); } catch (_) {}
+          tryAutoLearnFromGeminiCall(init && init.body, res.clone());
+          return res;
+        }
+        lastRes = res;
+      } catch (_) {}
+    }
+
+    if (lastRes) return lastRes;
+    throw new Error('GEMINI_TIMEOUT_OR_UNREACHABLE');
+  };
+
+  let disabledSince = 0;
+  setInterval(() => {
+    const inp = document.getElementById('chat-input');
+    if (inp && inp.disabled) {
+      if (!disabledSince) disabledSince = Date.now();
+      else if (Date.now() - disabledSince > 28000) {
+        inp.disabled = false;
+        disabledSince = 0;
+      }
+    } else {
+      disabledSince = 0;
+    }
+  }, 2000);
+
+  function getStoredGeminiLock() {
+    try {
+      const v = localStorage.getItem(LOCK_KEY);
+      if (v === '1' || v === '0') return v === '1';
+      const s = JSON.parse(localStorage.getItem('auto_chatbot_hybrid_settings_v2') || '{}');
+      return s.mode === 'gemini';
+    } catch (_) { return false; }
+  }
+
+  function applyGeminiMode(isOnline, silent) {
+    try {
+      localStorage.setItem(LOCK_KEY, isOnline ? '1' : '0');
+      const raw = localStorage.getItem('auto_chatbot_hybrid_settings_v2');
+      if (raw) {
+        const obj = JSON.parse(raw);
+        obj.mode = isOnline ? 'gemini' : 'offline';
+        localStorage.setItem('auto_chatbot_hybrid_settings_v2', JSON.stringify(obj));
+      }
+    } catch (_) {}
+
+    const targetBtn = document.getElementById(isOnline ? 'quick-mode-online' : 'quick-mode-offline');
+    if (targetBtn && !targetBtn.classList.contains('active')) targetBtn.click();
+
+    const toggleBtn = document.getElementById('sticky-gemini-toggle');
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('is-on', isOnline);
+      toggleBtn.innerHTML = isOnline
+        ? '<span class="sticky-gemini-dot"></span>Gemini Online: ચાલુ (ઓફલાઇન કરવા ટૅપ કરો)'
+        : '<span class="sticky-gemini-dot"></span>Offline Mode (Gemini ચાલુ કરવા ટૅપ કરો)';
+    }
+
+    if (isOnline && !silent) {
+      const cleaned = cleanBotMemory(true);
+      notify(cleaned > 0
+        ? `🟢 Gemini Online ચાલુ થયું • 🧹 ${cleaned} ખોટા/ડુપ્લિકેટ Q&A સાફ થયા!`
+        : '🟢 Gemini Online ચાલુ થયું (તમે બંધ ન કરો ત્યાં સુધી ચાલુ રહેશે)');
+    } else if (!silent) {
+      notify('⚪ Offline Mode ચાલુ થયું (Ultra Offline Brain સક્રિય)');
+    }
+  }
+
+  function mountStickyToggle() {
+    const chatHeader = document.querySelector('.chat-header');
+    if (!chatHeader || document.getElementById('sticky-gemini-toggle')) return;
+    const btn = document.createElement('button');
+    btn.id = 'sticky-gemini-toggle';
+    btn.type = 'button';
+    btn.className = 'sticky-gemini-btn';
+    btn.addEventListener('click', () => {
+      const next = !getStoredGeminiLock();
+      if (next) {
+        const { key } = getApiKeyAndModel();
+        if (!key) {
+          notify('⚠️ પહેલા Settings ટેબમાં Gemini API Key મૂકો, પછી Gemini Online ચાલુ કરો.');
+          return;
+        }
+      }
+      applyGeminiMode(next, false);
+    });
+    chatHeader.appendChild(btn);
+    applyGeminiMode(getStoredGeminiLock(), true);
+  }
+
+  function searchUltraBrain(bot, query) {
+    if (!bot || !Array.isArray(bot.ultraBrain) || !bot.ultraBrain.length) return null;
+    const qVec = buildSemanticVector(query);
+    const qNorm = normalizeText(query);
+    let best = null, bestScore = 0;
+
+    bot.ultraBrain.forEach(item => {
+      if (!item || !isValidOriginalQA(item.q, item.a)) return;
+      const candTexts = [item.q].concat(item.alts || []);
+      let maxSim = 0;
+      candTexts.forEach(ct => {
+        const sim = cosineSim(qVec, buildSemanticVector(ct));
+        if (sim > maxSim) maxSim = sim;
+        const cn = normalizeText(ct);
+        if (cn && (qNorm.includes(cn) || cn.includes(qNorm)) && qNorm.length >= 4) {
+          maxSim = Math.max(maxSim, 0.88);
+        }
+      });
+      const kwSim = cosineSim(qVec, buildSemanticVector((item.keywords || []).join(' ') + ' ' + item.a));
+      const total = maxSim * 0.78 + kwSim * 0.22 + (item.verified ? 0.04 : 0);
+      if (total > bestScore) {
+        bestScore = total;
+        best = item;
+      }
+    });
+
+    if (best && bestScore >= 0.26) {
+      return {
+        answer: best.a,
+        matchedQ: best.q,
+        confidence: Math.min(99, Math.round(bestScore * 115))
+      };
+    }
+    return null;
+  }
+
+  function hookUltraOfflineSearch() {
+    if (typeof window.synthesizeLocalAnswer === 'function' && !window.synthesizeLocalAnswer._ultraHooked) {
+      const origSynth = window.synthesizeLocalAnswer;
+      const wrapped = function(bot, query, results) {
+        const hit = searchUltraBrain(bot, query);
+        if (hit && hit.confidence >= 45) {
+          return {
+            text: hit.answer,
+            confidence: hit.confidence,
+            sources: [{ source: 'Ultra Offline Brain (Multi-Q + Semantic)', text: 'મેચ થયેલો પ્રશ્ન: ' + hit.matchedQ, confidence: hit.confidence }],
+            engine: 'Ultra Offline Brain (' + hit.confidence + '%)'
+          };
+        }
+        return origSynth.apply(this, arguments);
+      };
+      wrapped._ultraHooked = true;
+      window.synthesizeLocalAnswer = wrapped;
+    }
+  }
+
+  function getApiKeyAndModel() {
+    let key = '', model = 'gemini-2.5-flash';
+    const kEl = document.getElementById('input-gemini-key');
+    if (kEl && kEl.value.trim()) key = kEl.value.trim();
+    const mEl = document.getElementById('select-gemini-model');
+    if (mEl && mEl.value.trim()) model = mEl.value.trim();
+    try {
+      const s = JSON.parse(localStorage.getItem('auto_chatbot_hybrid_settings_v2') || '{}');
+      if (!key && s.geminiKey) key = s.geminiKey.trim();
+      if (s.geminiModel) model = s.geminiModel;
+    } catch (_) {}
+    return { key, model };
+  }
+
+  function upgradeExistingQaControls() {
+    document.querySelectorAll('select').forEach(sel => {
+      const opts = Array.from(sel.options).map(o => String(o.value));
+      if ((opts.includes('20') && opts.includes('40')) || (opts.includes('10') && opts.includes('30'))) {
+        ['60', '80', '100'].forEach(n => {
+          if (!opts.includes(n)) {
+            const o = document.createElement('option');
+            o.value = n;
+            o.textContent = n + ' સચોટ Q&A (Deep AI)';
+            sel.appendChild(o);
+          }
+        });
+      }
+    });
+    document.querySelectorAll('input[type="number"]').forEach(inp => {
+      const mx = Number(inp.max || 0);
+      if (mx >= 20 && mx <= 50) inp.max = '100';
+    });
+  }
+
+  function extractJsonArray(rawText) {
+    const cleaned = String(rawText || '').replace(/```json|```/gi, '').trim();
+    const start = cleaned.indexOf('[');
+    const end = cleaned.lastIndexOf(']');
+    if (start < 0 || end <= start) return [];
+    try {
+      const parsed = JSON.parse(cleaned.slice(start, end + 1));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function buildUltraOfflineBrain(totalCards, statusEl, btnEl) {
+    const { key, model } = getApiKeyAndModel();
+    if (!key) {
+      statusEl.textContent = '❌ પહેલા Settings માં Gemini API Key સેવ કરો.';
+      return;
+    }
+
+    const { storageKey, bots, bot } = getActiveBotAndStore();
+    if (!bot || (!(bot.documents && bot.documents.length) && !(bot.chunks && bot.chunks.length))) {
+      statusEl.textContent = '❌ પહેલા કોઈ ડેટા/ફાઇલ અપલોડ કરીને બોટ બનાવો.';
+      return;
+    }
+
+    const rawText = (bot.documents || []).map(d => d.text || d.content || '').join('\n\n')
+      || (bot.chunks || []).map(c => c.text || '').join('\n\n');
+    const sourceSlice = rawText.slice(0, 18000);
+
+    btnEl.disabled = true;
+    const batchSize = 20;
+    const batches = Math.ceil(totalCards / batchSize);
+    const cards = [];
+    const seen = new Set();
+
+    try {
+      for (let b = 0; b < batches; b++) {
+        const need = Math.min(batchSize, totalCards - cards.length);
+        statusEl.textContent = `🧠 Ultra Brain બેચ ${b + 1}/${batches} ચાલી રહ્યું છે... (${cards.length}/${totalCards} સ્માર્ટ કાર્ડ્સ)`;
+
+        const avoid = Array.from(seen).slice(-25).join(' | ');
+        const prompt = `તમે અલ્ટ્રા-સચોટ ગુજરાતી AI બ્રેઇન આર્કિટેક્ટ છો. નીચેના ડેટામાંથી ${need} અલગ-અલગ સ્માર્ટ નોલેજ કાર્ડ્સ બનાવો.
+દરેક કાર્ડમાં:
+- "q": મુખ્ય ગુજરાતી પ્રશ્ન
+- "alts": એ જ સવાલ પૂછવાની 5 અલગ રીતો (ગુજરાતી + હિંગ્લિશ જેમ કે "dukan kyare khule" + શોર્ટ અંગ્રેજી શબ્દો)
+- "keywords": 5 મહત્વના કીવર્ડ્સ/પર્યાયવાચી
+- "a": ડેટા આધારિત 100% સચોટ, સ્પષ્ટ ગુજરાતી જવાબ (ખોટી કે અંદાજિત માહિતી બિલકુલ નહીં)
+
+અગાઉના આ પ્રશ્નો રિપીટ ન કરો: ${avoid || 'કોઈ નહીં'}
+ફક્ત શુદ્ધ JSON Array જ આપો:
+[{"q":"...","alts":["...","...","...","...","..."],"keywords":["..."],"a":"..."}]
+
+=== ડેટા ===
+${sourceSlice}`;
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.22, maxOutputTokens: 4096 }
+          })
+        });
+        if (!res.ok) throw new Error('API Error ' + res.status);
+        const data = await res.json();
+        const txt = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+          .map(p => p.text || '').join('\n');
+
+        const parsed = extractJsonArray(txt);
+        parsed.forEach(item => {
+          if (item && isValidOriginalQA(item.q, item.a)) {
+            const norm = normalizeText(item.q);
+            if (!seen.has(norm)) {
+              seen.add(norm);
+              cards.push({
+                q: String(item.q).trim(),
+                alts: Array.isArray(item.alts) ? item.alts.map(x => String(x).trim()).filter(Boolean) : [],
+                keywords: Array.isArray(item.keywords) ? item.keywords.map(x => String(x).trim()).filter(Boolean) : [],
+                a: String(item.a).trim(),
+                verified: true
+              });
+            }
+          }
+        });
+      }
+
+      if (!cards.length) throw new Error('કોઈ સ્માર્ટ કાર્ડ બન્યા નહીં, ફરી પ્રયાસ કરો.');
+
+      bot.ultraBrain = (bot.ultraBrain || []).concat(cards);
+      const docName = `Ultra_Offline_Brain_${cards.length}_Cards.txt`;
+      const flatText = cards.map((c, i) =>
+        `Q${i + 1}: ${c.q}\nઅન્ય રીતો: ${c.alts.join(' | ')}\nકીવર્ડ્સ: ${c.keywords.join(', ')}\nજવાબ: ${c.a}`
+      ).join('\n\n');
+
+      bot.documents = bot.documents || [];
+      bot.documents.push({ id: 'ub_doc_' + Date.now(), name: docName, size: flatText.length, text: flatText });
+      bot.chunks = bot.chunks || [];
+      cards.forEach((c, idx) => {
+        bot.chunks.push({
+          id: 'ub_c_' + Date.now() + '_' + idx,
+          source: docName,
+          text: `પ્રશ્ન: ${c.q} (${c.alts.join(' / ')})\nજવાબ: ${c.a}`
+        });
+      });
+      delete bot.index;
+
+      localStorage.setItem(storageKey, JSON.stringify(bots));
+      cleanBotMemory(true);
+      statusEl.textContent = `✅ ${cards.length} Ultra Brain કાર્ડ્સ (${cards.length * 6}+ સવાલો) ઓટો-ફિલ્ટર સાથે સેવ થઈ ગયા! રિફ્રેશ થઈ રહ્યું છે...`;
+      setTimeout(() => location.reload(), 1500);
+    } catch (err) {
+      statusEl.textContent = '❌ ભૂલ આવી: ' + (err.message || err);
+    } finally {
+      btnEl.disabled = false;
+    }
+  }
+
+  function refreshBrainBadges() {
+    const el = document.getElementById('ultra-brain-count-badge');
+    if (!el) return;
+    const { bot } = getActiveBotAndStore();
+    const count = (bot && Array.isArray(bot.ultraBrain)) ? bot.ultraBrain.length : 0;
+    el.textContent = count > 0
+      ? `🧠 ${count} Ultra કાર્ડ્સ (~${count * 6} સવાલો) • ઓટો-લર્નિંગ ચાલુ`
+      : '🧠 ઓટો-લર્નિંગ & ફિલ્ટર સક્રિય';
+  }
+
+  function mountUltraBrainUI() {
+    const uploadSec = document.getElementById('view-upload') || document.querySelector('main section');
+    if (!uploadSec || document.getElementById('ultra-brain-card')) return;
+
+    const card = document.createElement('div');
+    card.id = 'ultra-brain-card';
+    card.className = 'ultra-brain-card';
+    card.innerHTML =
+      '<div class="ultra-brain-title">⚡ Ultra Offline Brain + Auto-Learn &amp; Clean Filter</div>' +
+      '<div class="ultra-brain-sub">AI થી 60–100 સ્માર્ટ કાર્ડ્સ (ગુજરાતી + હિંગ્લિશ) ટ્રેન કરો, Gemini સાથેની વાતચીત આપમેળે સેવ થશે અને ખોટા/ડુપ્લિકેટ Q&amp;A ઓટોમેટિક સાફ થઈ જશે.</div>' +
+      '<span id="ultra-brain-count-badge" class="ultra-badge-chip">🧠 ઓટો-લર્નિંગ &amp; ફિલ્ટર સક્રિય</span>' +
+      '<div class="ultra-brain-row">' +
+        '<select id="ultra-brain-count" class="ai-deep-select">' +
+          '<option value="60">60 કાર્ડ્સ (~360 સવાલો)</option>' +
+          '<option value="80" selected>80 કાર્ડ્સ (~480 સવાલો • શ્રેષ્ઠ)</option>' +
+          '<option value="100">100 કાર્ડ્સ (~600 સવાલો • ફુલ)</option>' +
+        '</select>' +
+        '<button id="btn-build-ultra-brain" type="button" class="btn btn-primary btn-sm">⚡ AI ફુલ ટ્રેનિંગ શરૂ કરો</button>' +
+        '<button id="btn-clean-ultra-brain" type="button" class="btn btn-sm" style="background:rgba(244,63,94,0.2);border:1px solid rgba(251,113,133,0.45);color:#fecdd3;">🧹 ખોટા/ડુપ્લિકેટ સાફ કરો</button>' +
+      '</div>' +
+      '<div id="ultra-brain-status" class="ultra-brain-status"></div>';
+
+    uploadSec.appendChild(card);
+    refreshBrainBadges();
+
+    const btn = document.getElementById('btn-build-ultra-brain');
+    const cleanBtn = document.getElementById('btn-clean-ultra-brain');
+    const st = document.getElementById('ultra-brain-status');
+    btn.addEventListener('click', () => {
+      const cnt = Number(document.getElementById('ultra-brain-count').value || 80);
+      buildUltraOfflineBrain(cnt, st, btn);
+    });
+    cleanBtn.addEventListener('click', () => {
+      cleanBotMemory(false);
+      refreshBrainBadges();
+    });
+  }
+
+  function bootAllInOne() {
+    mountStickyToggle();
+    upgradeExistingQaControls();
+    hookUltraOfflineSearch();
+    mountUltraBrainUI();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAllInOne);
+  else bootAllInOne();
+})();
+</script>
+<!-- ALL-IN-ONE-ULTRA-END -->
+
 </body>
 </html>
