@@ -4078,5 +4078,374 @@ ${sourceSlice}`;
 </script>
 <!-- ALL-IN-ONE-ULTRA-END -->
 
+<!-- MULTI-AI-PROVIDER-START -->
+<style id="multi-ai-provider-style">
+  .multi-ai-card {
+    margin-bottom: 14px;
+    padding: 15px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(139, 92, 246, 0.16));
+    border: 1px solid rgba(56, 189, 248, 0.42);
+  }
+  .multi-ai-title {
+    font-weight: 800;
+    font-size: 14.5px;
+    background: linear-gradient(90deg, #38bdf8, #a78bfa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .multi-ai-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+    line-height: 1.45;
+  }
+  .multi-ai-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .multi-ai-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 3px;
+    display: block;
+  }
+  .multi-ai-input, .multi-ai-select {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.92);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    font-size: 13px;
+  }
+  .multi-ai-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .multi-ai-status {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #7dd3fc;
+    min-height: 16px;
+  }
+  .provider-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    margin-bottom: 8px;
+  }
+</style>
+<script id="multi-ai-provider-script">
+(function() {
+  const CFG_KEY = 'multi_ai_provider_cfg_v1';
+  const PLACEHOLDER_KEY = 'MULTI_PROVIDER_ACTIVE';
+
+  const PROVIDERS = {
+    gemini: {
+      name: 'Google Gemini (Default)',
+      url: '',
+      keyHint: 'Settings માં નીચેની Gemini API Key વપરાશે',
+      models: []
+    },
+    deepseek: {
+      name: 'DeepSeek (deepseek-flash • શ્રેષ્ઠ)',
+      url: 'https://api.deepseek.com/chat/completions',
+      keyHint: 'platform.deepseek.com પરથી sk-... Key મૂકો',
+      models: [
+        { id: 'deepseek-flash', label: 'deepseek-flash (DeepSeek V4.1 Flash • સૌથી ફાસ્ટ & સસ્તું)' },
+        { id: 'deepseek-v4-pro', label: 'deepseek-v4-pro (DeepSeek V4 Pro • ડીપ રિઝનિંગ)' }
+      ]
+    },
+    groq: {
+      name: 'Groq (100% Free & સુપર ફાસ્ટ)',
+      url: 'https://api.groq.com/openai/v1/chat/completions',
+      keyHint: 'console.groq.com પરથી gsk_... ફ્રી Key મૂકો',
+      models: [
+        { id: 'llama-3.3-70b-versatile', label: 'llama-3.3-70b-versatile (શ્રેષ્ઠ ફ્રી મોડલ)' },
+        { id: 'qwen/qwen3-32b', label: 'qwen/qwen3-32b (બહુભાષી / ગુજરાતી માટે સારું)' },
+        { id: 'llama-3.1-8b-instant', label: 'llama-3.1-8b-instant (સૌથી ઝડપી ફ્રી)' }
+      ]
+    },
+    openrouter: {
+      name: 'OpenRouter (Free + DeepSeek/Llama/Gemma)',
+      url: 'https://openrouter.ai/api/v1/chat/completions',
+      keyHint: 'openrouter.ai પરથી sk-or-v1-... ફ્રી Key મૂકો',
+      models: [
+        { id: 'openrouter/free', label: 'openrouter/free (ઓટો બેસ્ટ ફ્રી મોડલ)' },
+        { id: 'meta-llama/llama-3.3-70b-instruct:free', label: 'Llama 3.3 70B Instruct (Free)' },
+        { id: 'google/gemma-3-27b-it:free', label: 'Gemma 3 27B IT (Free)' },
+        { id: 'deepseek/deepseek-r1:free', label: 'DeepSeek R1 (Free)' }
+      ]
+    }
+  };
+
+  function loadCfg() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      return {
+        provider: PROVIDERS[c.provider] ? c.provider : 'gemini',
+        keys: c.keys || {},
+        models: c.models || {},
+        customModel: c.customModel || {}
+      };
+    } catch (_) {
+      return { provider: 'gemini', keys: {}, models: {}, customModel: {} };
+    }
+  }
+
+  function saveCfg(cfg) {
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
+    syncGeminiPlaceholder(cfg);
+  }
+
+  function syncGeminiPlaceholder(cfg) {
+    try {
+      const raw = localStorage.getItem('auto_chatbot_hybrid_settings_v2');
+      const s = raw ? JSON.parse(raw) : {};
+      const keyInput = document.getElementById('input-gemini-key');
+      if (cfg.provider !== 'gemini' && (cfg.keys[cfg.provider] || '').trim()) {
+        if (!s.geminiKey || !s.geminiKey.trim()) {
+          s.geminiKey = PLACEHOLDER_KEY;
+          localStorage.setItem('auto_chatbot_hybrid_settings_v2', JSON.stringify(s));
+        }
+        if (keyInput && !keyInput.value.trim()) keyInput.value = PLACEHOLDER_KEY;
+      } else if (cfg.provider === 'gemini') {
+        if (s.geminiKey === PLACEHOLDER_KEY) {
+          s.geminiKey = '';
+          localStorage.setItem('auto_chatbot_hybrid_settings_v2', JSON.stringify(s));
+        }
+        if (keyInput && keyInput.value === PLACEHOLDER_KEY) keyInput.value = '';
+      }
+    } catch (_) {}
+  }
+
+  function getActiveModel(cfg, prov) {
+    const custom = (cfg.customModel[prov] || '').trim();
+    if (custom) return custom;
+    return cfg.models[prov] || (PROVIDERS[prov].models[0] ? PROVIDERS[prov].models[0].id : '');
+  }
+
+  const prevFetch = window.fetch.bind(window);
+
+  window.fetch = async function(input, init) {
+    const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    const isGeminiCall = urlStr.includes('generativelanguage.googleapis.com/v1beta/models/') && urlStr.includes(':generateContent');
+    if (!isGeminiCall) return prevFetch(input, init);
+
+    const cfg = loadCfg();
+    if (cfg.provider === 'gemini') return prevFetch(input, init);
+
+    const pInfo = PROVIDERS[cfg.provider];
+    const apiKey = (cfg.keys[cfg.provider] || '').trim();
+    const modelId = getActiveModel(cfg, cfg.provider);
+    if (!apiKey || !pInfo || !pInfo.url) return prevFetch(input, init);
+
+    let promptText = '';
+    let temperature = 0.3;
+    let maxTokens = 1024;
+    try {
+      const bodyObj = JSON.parse((init && init.body) || '{}');
+      const parts = bodyObj?.contents?.[0]?.parts || [];
+      promptText = parts.map(p => p.text || '').join('\n').trim();
+      if (bodyObj?.generationConfig?.temperature !== undefined) temperature = bodyObj.generationConfig.temperature;
+      if (bodyObj?.generationConfig?.maxOutputTokens) maxTokens = Math.min(4096, bodyObj.generationConfig.maxOutputTokens);
+    } catch (_) {}
+
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + apiKey
+    };
+    if (cfg.provider === 'openrouter') {
+      headers['HTTP-Referer'] = location.origin || 'https://alockoptical-hub.github.io';
+      headers['X-Title'] = 'Auto-Train AI Studio';
+    }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 32000);
+    try {
+      const res = await prevFetch(pInfo.url, {
+        method: 'POST',
+        headers,
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          model: modelId,
+          messages: [{ role: 'user', content: promptText }],
+          temperature,
+          max_tokens: maxTokens
+        })
+      });
+
+      if (!res.ok) {
+        const errTxt = await res.text().catch(() => '');
+        return new Response(JSON.stringify({ error: { message: `${cfg.provider} HTTP ${res.status}: ${errTxt.slice(0, 180)}` } }), {
+          status: res.status,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      const data = await res.json();
+      const reply = (data?.choices?.[0]?.message?.content || '').trim();
+      const geminiShaped = {
+        candidates: [{
+          content: {
+            parts: [{ text: reply || 'જવાબ ખાલી આવ્યો.' }],
+            role: 'model'
+          }
+        }]
+      };
+      return new Response(JSON.stringify(geminiShaped), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  function mountMultiAiUI() {
+    const settingsSec = document.getElementById('view-settings');
+    if (!settingsSec || document.getElementById('multi-ai-card')) return;
+
+    const card = document.createElement('div');
+    card.id = 'multi-ai-card';
+    card.className = 'multi-ai-card';
+    card.innerHTML =
+      '<div class="multi-ai-title">🌐 Multi-AI Provider (Gemini + DeepSeek + Free Groq / OpenRouter)</div>' +
+      '<div class="multi-ai-sub">જો Gemini માં "High Demand" આવે, તો અહીંથી ૧ ક્લિકમાં DeepSeek (deepseek-flash) અથવા ફ્રી Groq / OpenRouter ચાલુ કરી શકો છો — ચેટ અને 100 Q&amp;A ટ્રેનિંગ બંને એના પર ચાલશે!</div>' +
+      '<span id="active-provider-pill" class="provider-pill"></span>' +
+      '<div class="multi-ai-grid">' +
+        '<div>' +
+          '<label class="multi-ai-label" for="multi-ai-provider-sel">AI પ્રોવાઇડર પસંદ કરો</label>' +
+          '<select id="multi-ai-provider-sel" class="multi-ai-select">' +
+            '<option value="gemini">Google Gemini (Default)</option>' +
+            '<option value="deepseek">DeepSeek (deepseek-flash • શ્રેષ્ઠ)</option>' +
+            '<option value="groq">Groq (100% Free &amp; સુપર ફાસ્ટ)</option>' +
+            '<option value="openrouter">OpenRouter (Free Models)</option>' +
+          '</select>' +
+        '</div>' +
+        '<div id="multi-ai-extra-fields">' +
+          '<div style="margin-bottom:8px;">' +
+            '<label class="multi-ai-label" for="multi-ai-key-input" id="multi-ai-key-lbl">API Key</label>' +
+            '<input id="multi-ai-key-input" type="password" class="multi-ai-input" placeholder="API Key પેસ્ટ કરો..." autocomplete="off" />' +
+          '</div>' +
+          '<div style="margin-bottom:8px;">' +
+            '<label class="multi-ai-label" for="multi-ai-model-sel">મોડલ પસંદ કરો</label>' +
+            '<select id="multi-ai-model-sel" class="multi-ai-select"></select>' +
+          '</div>' +
+          '<div>' +
+            '<label class="multi-ai-label" for="multi-ai-custom-model">અથવા Custom Model ID (વૈકલ્પિક)</label>' +
+            '<input id="multi-ai-custom-model" type="text" class="multi-ai-input" placeholder="ખાલી રાખો તો ઉપરનું મોડલ ચાલશે" />' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="multi-ai-actions">' +
+        '<button id="btn-save-multi-ai" type="button" class="btn btn-primary btn-sm">💾 પ્રોવાઇડર સેવ કરો</button>' +
+        '<button id="btn-test-multi-ai" type="button" class="btn btn-sm" style="background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.45);color:#a7f3d0;">🧪 API ટેસ્ટ કરો</button>' +
+      '</div>' +
+      '<div id="multi-ai-status" class="multi-ai-status"></div>';
+
+    settingsSec.insertBefore(card, settingsSec.firstChild);
+
+    const selProv = document.getElementById('multi-ai-provider-sel');
+    const extraBox = document.getElementById('multi-ai-extra-fields');
+    const keyLbl = document.getElementById('multi-ai-key-lbl');
+    const keyInp = document.getElementById('multi-ai-key-input');
+    const modSel = document.getElementById('multi-ai-model-sel');
+    const custInp = document.getElementById('multi-ai-custom-model');
+    const pill = document.getElementById('active-provider-pill');
+    const stEl = document.getElementById('multi-ai-status');
+
+    function renderForm(prov) {
+      const cfg = loadCfg();
+      const info = PROVIDERS[prov] || PROVIDERS.gemini;
+      selProv.value = prov;
+      pill.textContent = '⚡ સક્રિય AI: ' + info.name;
+      if (prov === 'gemini') {
+        extraBox.style.display = 'none';
+      } else {
+        extraBox.style.display = 'block';
+        keyLbl.textContent = info.name + ' — API Key (' + info.keyHint + ')';
+        keyInp.value = cfg.keys[prov] || '';
+        modSel.innerHTML = info.models.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+        modSel.value = cfg.models[prov] || info.models[0].id;
+        custInp.value = cfg.customModel[prov] || '';
+      }
+    }
+
+    selProv.addEventListener('change', () => renderForm(selProv.value));
+
+    document.getElementById('btn-save-multi-ai').addEventListener('click', () => {
+      const cfg = loadCfg();
+      const p = selProv.value;
+      cfg.provider = p;
+      if (p !== 'gemini') {
+        cfg.keys[p] = keyInp.value.trim();
+        cfg.models[p] = modSel.value;
+        cfg.customModel[p] = custInp.value.trim();
+      }
+      saveCfg(cfg);
+      renderForm(p);
+      stEl.textContent = '✅ ' + PROVIDERS[p].name + ' સેવ થઈ ગયું! હવે ચેટ અને ટ્રેનિંગ આના પર ચાલશે.';
+    });
+
+    document.getElementById('btn-test-multi-ai').addEventListener('click', async () => {
+      const cfg = loadCfg();
+      const p = selProv.value;
+      cfg.provider = p;
+      if (p !== 'gemini') {
+        cfg.keys[p] = keyInp.value.trim();
+        cfg.models[p] = modSel.value;
+        cfg.customModel[p] = custInp.value.trim();
+        if (!cfg.keys[p]) {
+          stEl.textContent = '❌ પહેલા ઉપર API Key પેસ્ટ કરો.';
+          return;
+        }
+      }
+      saveCfg(cfg);
+      stEl.textContent = '⏳ ' + PROVIDERS[p].name + ' ટેસ્ટ થઈ રહ્યું છે...';
+      try {
+        const testUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(p === 'gemini' ? ((document.getElementById('input-gemini-key') || {}).value || '') : PLACEHOLDER_KEY);
+        const r = await fetch(testUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'ફક્ત લખો: કનેક્શન સફળ!' }] }],
+            generationConfig: { temperature: 0.1, maxOutputTokens: 40 }
+          })
+        });
+        if (!r.ok) {
+          const j = await r.json().catch(() => ({}));
+          throw new Error(j?.error?.message || ('HTTP ' + r.status));
+        }
+        const d = await r.json();
+        const ans = d?.candidates?.[0]?.content?.parts?.[0]?.text || 'OK';
+        stEl.textContent = '✅ સફળ! જવાબ: ' + ans.slice(0, 80);
+      } catch (e) {
+        stEl.textContent = '❌ એરર: ' + (e.message || e);
+      }
+    });
+
+    const initial = loadCfg();
+    syncGeminiPlaceholder(initial);
+    renderForm(initial.provider);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountMultiAiUI);
+  else mountMultiAiUI();
+})();
+</script>
+<!-- MULTI-AI-PROVIDER-END -->
+
 </body>
 </html>
