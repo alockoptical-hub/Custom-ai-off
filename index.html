@@ -2962,10 +2962,10 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
     transform: rotateX(68deg);
     animation: galaxyRingSpin 4.2s linear infinite;
   }
-  .g-anim-upload { animation: galaxyBrain3D 3.6s ease-in-out infinite; }
-  .g-anim-chat { animation: galaxyRobot3D 3.2s ease-in-out infinite; }
-  .g-anim-knowledge { animation: galaxyOrb3D 4.2s ease-in-out infinite; }
-  .g-anim-settings { animation: galaxyStar3D 7s linear infinite; }
+  .g-anim-0 { animation: galaxyBrain3D 3.6s ease-in-out infinite; }
+  .g-anim-1 { animation: galaxyRobot3D 3.2s ease-in-out infinite; }
+  .g-anim-2 { animation: galaxyOrb3D 4.2s ease-in-out infinite; }
+  .g-anim-3 { animation: galaxyStar3D 7s linear infinite; }
   .g-flip-in { animation: galaxyFlip3D 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important; }
 
   .galaxy-thinking .galaxy-logo-img {
@@ -3065,31 +3065,44 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
 </style>
 <script id="galaxy-logo-script">
 (function() {
-  const V = '?v=5';
-  const TAB_LOGOS = {
-    upload:    { src: './logo-train.png' + V,    anim: 'g-anim-upload',    title: 'Upload & Train' },
-    chat:      { src: './logo-chat.png' + V,     anim: 'g-anim-chat',      title: 'Live Chatbot' },
-    knowledge: { src: './logo-kb.png' + V,       anim: 'g-anim-knowledge', title: 'Knowledge Base' },
-    settings:  { src: './logo-settings.png' + V, anim: 'g-anim-settings',  title: 'Settings' }
-  };
+  const V = '?v=6';
+  const LOGOS = [
+    { src: './logo-train.png' + V,    anim: 'g-anim-0' },
+    { src: './logo-chat.png' + V,     anim: 'g-anim-1' },
+    { src: './logo-kb.png' + V,       anim: 'g-anim-2' },
+    { src: './logo-settings.png' + V, anim: 'g-anim-3' }
+  ];
+
+  // ચારેય લોગો તરત Preload કરી લો જેથી ક્લિક કરતા જ દેખાય
+  LOGOS.forEach(l => { const i = new Image(); i.src = l.src; });
 
   let stageEl = null;
   let imgEl = null;
-  let currentKey = '';
+  let currentIdx = -1;
 
-  function detectTabKey(el) {
-    if (!el) return null;
-    const raw = (
-      (el.dataset && (el.dataset.tab || el.dataset.view || el.dataset.section)) ||
-      el.getAttribute('onclick') ||
-      el.id ||
-      el.textContent || ''
-    ).toLowerCase();
-    if (/chat|ચેટ|live\s*bot/.test(raw) && !/નવો|new\s*bot/.test(raw)) return 'chat';
-    if (/know|kb|નોલેજ|memory|factory|q&a|qa/.test(raw)) return 'knowledge';
-    if (/set|export|સેટિંગ|config/.test(raw)) return 'settings';
-    if (/upload|train|અપલોડ|ટ્રેન/.test(raw)) return 'upload';
-    return null;
+  function getTabButtons() {
+    return Array.from(document.querySelectorAll('.nav-tab, nav.tabs button, .tabs button, [data-tab]'));
+  }
+
+  function applyIndexLogo(idx, animateFlip) {
+    if (!imgEl) return;
+    const safeIdx = ((idx % LOGOS.length) + LOGOS.length) % LOGOS.length;
+    if (safeIdx === currentIdx) return;
+    currentIdx = safeIdx;
+    const cfg = LOGOS[safeIdx];
+    imgEl.src = cfg.src;
+    imgEl.className = 'galaxy-logo-img ' + cfg.anim + (animateFlip ? ' g-flip-in' : '');
+    if (animateFlip) {
+      setTimeout(() => {
+        if (imgEl && currentIdx === safeIdx) imgEl.className = 'galaxy-logo-img ' + cfg.anim;
+      }, 580);
+    }
+  }
+
+  function syncActiveTab(animateFlip) {
+    const btns = getTabButtons();
+    const activeIdx = btns.findIndex(b => b.classList.contains('active'));
+    applyIndexLogo(activeIdx >= 0 ? activeIdx : 0, animateFlip);
   }
 
   function initHeaderLogo() {
@@ -3101,37 +3114,13 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
     iconBox.innerHTML =
       '<div class="galaxy-logo-stage">' +
         '<div class="galaxy-orbit-ring"></div>' +
-        '<img class="galaxy-logo-img g-anim-upload" src="./logo-train.png' + V + '" alt="AI Logo" />' +
+        '<img class="galaxy-logo-img g-anim-0" src="' + LOGOS[0].src + '" alt="AI Logo" />' +
       '</div>';
 
     stageEl = iconBox.querySelector('.galaxy-logo-stage');
     imgEl = iconBox.querySelector('.galaxy-logo-img');
-    imgEl.onerror = function() {
-      iconBox.innerHTML = fallbackHtml;
-      imgEl = null;
-    };
-    syncActiveTabLogo(false);
-  }
-
-  function applyTabLogo(tabKey, animateFlip) {
-    if (!imgEl || !tabKey || !TAB_LOGOS[tabKey]) return;
-    if (tabKey === currentKey) return;
-    currentKey = tabKey;
-    const cfg = TAB_LOGOS[tabKey];
-    imgEl.src = cfg.src;
-    imgEl.alt = cfg.title;
-    imgEl.className = 'galaxy-logo-img ' + cfg.anim + (animateFlip ? ' g-flip-in' : '');
-    if (animateFlip) {
-      setTimeout(() => {
-        if (imgEl && currentKey === tabKey) imgEl.className = 'galaxy-logo-img ' + cfg.anim;
-      }, 580);
-    }
-  }
-
-  function syncActiveTabLogo(animateFlip) {
-    const activeBtn = document.querySelector('nav .active, .tabs .active, .nav-tab.active, button.active[data-tab]');
-    const key = detectTabKey(activeBtn) || 'upload';
-    applyTabLogo(key, animateFlip);
+    imgEl.onerror = function() { iconBox.innerHTML = fallbackHtml; imgEl = null; };
+    syncActiveTab(false);
   }
 
   function decorateBotMessages() {
@@ -3155,7 +3144,7 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
         badge.innerHTML =
           '<div class="galaxy-bot-avatar-wrap">' +
             '<div class="galaxy-mini-ring"></div>' +
-            '<img class="galaxy-bot-avatar" src="./logo-chat.png' + V + '" alt="AI" onerror="this.style.display=\'none\'" />' +
+            '<img class="galaxy-bot-avatar" src="' + LOGOS[1].src + '" alt="AI" onerror="this.style.display=\'none\'" />' +
           '</div>' +
           '<span class="galaxy-bot-label">AI Galaxy</span>';
         const bubble = el.querySelector('.msg-bubble, .bubble, .msg-content') || el;
@@ -3176,10 +3165,16 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
   function bootGalaxyLogos() {
     initHeaderLogo();
     document.addEventListener('click', (e) => {
-      const btn = e.target.closest('button, .nav-tab, [data-tab]');
-      const key = detectTabKey(btn);
-      if (key) applyTabLogo(key, true);
+      const btns = getTabButtons();
+      const hit = btns.findIndex(b => b === e.target || b.contains(e.target));
+      if (hit >= 0) applyIndexLogo(hit, true);
     }, true);
+
+    const nav = document.querySelector('nav.tabs, .tabs');
+    if (nav) {
+      new MutationObserver(() => syncActiveTab(true))
+        .observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
 
     const chatBox = document.getElementById('chat-messages') || document.querySelector('.chat-messages');
     if (chatBox) {
