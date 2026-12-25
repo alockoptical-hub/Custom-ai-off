@@ -4520,5 +4520,215 @@ ${sourceSlice}`;
 </script>
 <!-- QA-UI-FIX-END -->
 
+<!-- UNIQUE-THEME-START -->
+<style id="unique-theme-style">
+  :root,
+  body[data-studio-theme="cosmic-amber"] {
+    --u-bg-1: #0c0a14;
+    --u-bg-mesh: radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.22) 0%, transparent 42%),
+                 radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.16) 0%, transparent 40%),
+                 radial-gradient(circle at 50% 92%, rgba(20, 184, 166, 0.14) 0%, transparent 46%);
+    --u-header-bg: rgba(16, 13, 26, 0.88);
+    --u-card-bg: rgba(24, 20, 38, 0.78);
+    --u-card-border: rgba(245, 198, 108, 0.22);
+    --u-input-bg: rgba(15, 12, 24, 0.9);
+    --u-text: #e8e1d3;
+    --u-text-soft: #b2a8c2;
+    --u-accent-1: #d97706;
+    --u-accent-2: #8b5cf6;
+    --u-user-bubble: linear-gradient(135deg, #5b21b6, #9333ea 60%, #b45309);
+    --u-bot-bubble: rgba(28, 23, 44, 0.9);
+    --u-bot-border: rgba(245, 198, 108, 0.24);
+  }
+
+  body[data-studio-theme="warm-espresso"] {
+    --u-bg-1: #14100d;
+    --u-bg-mesh: radial-gradient(circle at 15% 12%, rgba(217, 119, 6, 0.18) 0%, transparent 45%),
+                 radial-gradient(circle at 85% 80%, rgba(180, 83, 9, 0.16) 0%, transparent 48%);
+    --u-header-bg: rgba(24, 19, 15, 0.9);
+    --u-card-bg: rgba(34, 27, 22, 0.84);
+    --u-card-border: rgba(234, 179, 8, 0.22);
+    --u-input-bg: rgba(22, 17, 14, 0.92);
+    --u-text: #e6dbc8;
+    --u-text-soft: #b5a48e;
+    --u-accent-1: #d97706;
+    --u-accent-2: #b45309;
+    --u-user-bubble: linear-gradient(135deg, #92400e, #b45309);
+    --u-bot-bubble: rgba(40, 32, 26, 0.92);
+    --u-bot-border: rgba(217, 119, 6, 0.28);
+  }
+
+  body[data-studio-theme="emerald-mist"] {
+    --u-bg-1: #091412;
+    --u-bg-mesh: radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.2) 0%, transparent 44%),
+                 radial-gradient(circle at 88% 22%, rgba(245, 158, 11, 0.13) 0%, transparent 40%),
+                 radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.14) 0%, transparent 45%);
+    --u-header-bg: rgba(11, 24, 21, 0.88);
+    --u-card-bg: rgba(16, 33, 29, 0.8);
+    --u-card-border: rgba(52, 211, 153, 0.24);
+    --u-input-bg: rgba(10, 22, 19, 0.92);
+    --u-text: #e2ece6;
+    --u-text-soft: #9bb5aa;
+    --u-accent-1: #059669;
+    --u-accent-2: #0d9488;
+    --u-user-bubble: linear-gradient(135deg, #065f46, #0f766e);
+    --u-bot-bubble: rgba(19, 39, 34, 0.9);
+    --u-bot-border: rgba(52, 211, 153, 0.26);
+  }
+
+  body[data-studio-theme="rose-aurora"] {
+    --u-bg-1: #100c18;
+    --u-bg-mesh: radial-gradient(circle at 14% 12%, rgba(236, 72, 153, 0.18) 0%, transparent 44%),
+                 radial-gradient(circle at 86% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+                 radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.18) 0%, transparent 46%);
+    --u-header-bg: rgba(20, 14, 30, 0.88);
+    --u-card-bg: rgba(29, 21, 42, 0.8);
+    --u-card-border: rgba(244, 114, 182, 0.24);
+    --u-input-bg: rgba(18, 13, 27, 0.92);
+    --u-text: #ebe3ed;
+    --u-text-soft: #b6a6bf;
+    --u-accent-1: #db2777;
+    --u-accent-2: #7c3aed;
+    --u-user-bubble: linear-gradient(135deg, #9d174d, #6d28d9);
+    --u-bot-bubble: rgba(34, 24, 49, 0.9);
+    --u-bot-border: rgba(244, 114, 182, 0.25);
+  }
+
+  body {
+    background-color: var(--u-bg-1) !important;
+    background-image: var(--u-bg-mesh) !important;
+    background-attachment: fixed !important;
+    color: var(--u-text) !important;
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+
+  header {
+    background: var(--u-header-bg) !important;
+    border-bottom: 1px solid var(--u-card-border) !important;
+    backdrop-filter: blur(18px) !important;
+  }
+
+  .panel, .card, .hero, .chat-shell, .upload-zone, .drop-zone {
+    background: var(--u-card-bg) !important;
+    border: 1px solid var(--u-card-border) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32) !important;
+    backdrop-filter: blur(14px) !important;
+  }
+
+  h1, h2, h3, h4, .brand-title, label, strong, b {
+    color: var(--u-text) !important;
+  }
+  p, .muted, .brand-sub, small {
+    color: var(--u-text-soft) !important;
+  }
+
+  input, textarea, select {
+    background: var(--u-input-bg) !important;
+    color: var(--u-text) !important;
+    border: 1px solid var(--u-card-border) !important;
+  }
+  input::placeholder, textarea::placeholder {
+    color: var(--u-text-soft) !important;
+    opacity: 0.72;
+  }
+
+  .nav-tab {
+    color: var(--u-text-soft) !important;
+    border-color: transparent !important;
+  }
+  .nav-tab.active {
+    background: linear-gradient(135deg, var(--u-accent-2), var(--u-accent-1)) !important;
+    color: #fdfbf7 !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32) !important;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--u-accent-2), var(--u-accent-1)) !important;
+    color: #fdfbf7 !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+  }
+
+  .msg-row.user .msg-bubble {
+    background: var(--u-user-bubble) !important;
+    color: #f6f1e7 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    line-height: 1.65 !important;
+  }
+  .msg-row.bot .msg-bubble {
+    background: var(--u-bot-bubble) !important;
+    color: var(--u-text) !important;
+    border: 1px solid var(--u-bot-border) !important;
+    border-left: 3px solid var(--u-accent-1) !important;
+    line-height: 1.68 !important;
+  }
+
+  .theme-switch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--u-card-border);
+    color: var(--u-text);
+    white-space: nowrap;
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  .theme-switch-pill:active { transform: scale(0.94); }
+</style>
+<script id="unique-theme-script">
+(function() {
+  const THEME_KEY = 'studio_unique_theme_v1';
+  const THEMES = [
+    { id: 'cosmic-amber',  label: '🌌 Cosmic Gold' },
+    { id: 'warm-espresso', label: '☕ Warm Reading' },
+    { id: 'emerald-mist',  label: '🌿 Emerald Mist' },
+    { id: 'rose-aurora',   label: '🌅 Rose Aurora' }
+  ];
+
+  function applyTheme(id, showMsg) {
+    const found = THEMES.find(t => t.id === id) || THEMES[0];
+    document.body.setAttribute('data-studio-theme', found.id);
+    try { localStorage.setItem(THEME_KEY, found.id); } catch (_) {}
+    const btn = document.getElementById('btn-studio-theme');
+    if (btn) btn.textContent = found.label;
+    if (showMsg && typeof window.showToast === 'function') {
+      window.showToast('🎨 થીમ બદલાઈ: ' + found.label, 'info');
+    }
+  }
+
+  function mountThemeButton() {
+    let saved = 'cosmic-amber';
+    try { saved = localStorage.getItem(THEME_KEY) || 'cosmic-amber'; } catch (_) {}
+    applyTheme(saved, false);
+
+    const actions = document.querySelector('.top-actions') || document.querySelector('.top-bar');
+    if (!actions || document.getElementById('btn-studio-theme')) return;
+    const btn = document.createElement('button');
+    btn.id = 'btn-studio-theme';
+    btn.type = 'button';
+    btn.className = 'theme-switch-pill';
+    btn.title = 'થીમ બદલવા ટૅપ કરો';
+    btn.addEventListener('click', () => {
+      const cur = document.body.getAttribute('data-studio-theme') || 'cosmic-amber';
+      const idx = THEMES.findIndex(t => t.id === cur);
+      const next = THEMES[(idx + 1) % THEMES.length];
+      applyTheme(next.id, true);
+    });
+    actions.insertBefore(btn, actions.firstChild);
+    applyTheme(saved, false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountThemeButton);
+  else mountThemeButton();
+})();
+</script>
+<!-- UNIQUE-THEME-END -->
+
 </body>
 </html>
