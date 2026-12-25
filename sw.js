@@ -1,4 +1,4 @@
-const C = 'ai-studio-v6';
+const C = 'ai-studio-v7';
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(c => Promise.all(
