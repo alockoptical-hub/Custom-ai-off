@@ -3626,7 +3626,7 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
 
     try { localStorage.setItem(storageKey, JSON.stringify(bots)); } catch (_) {}
     refreshBrainBadges();
-    notify(updatedExisting ? '✨ Gemini નો સુધારેલો જવાબ ઓફલાઇન બ્રેઇનમાં અપડેટ થયો!' : '🧠 Gemini નો જવાબ ઓફલાઇન બ્રેઇનમાં ઓટો-સેવ થયો!');
+    notify(updatedExisting ? '✨ Online AI નો સુધારેલો જવાબ ઓફલાઇન બ્રેઇનમાં અપડેટ થયો!' : '🧠 Online AI નો જવાબ ઓફલાઇન બ્રેઇનમાં ઓટો-સેવ થયો!');
     return true;
   }
 
@@ -3663,6 +3663,16 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
     } catch (_) {}
     return discoveredModels || [];
   }
+
+  window.__ultraAutoLearn = function(promptText, replyText, providerTag) {
+    try {
+      if (!promptText || !replyText) return;
+      if (/JSON Array|અલ્ટ્રા-સચોટ ગુજરાતી AI બ્રેઇન|નવા પ્રશ્ન-જવાબ|કનેક્શન સફળ/i.test(promptText)) return;
+      const qMatch = promptText.match(/User Question:\s*([^\n]+)/i) || promptText.match(/પ્રશ્ન:\s*([^\n]+)/i);
+      const userQ = qMatch ? qMatch[1].trim() : '';
+      if (userQ) autoSaveGeminiQA(userQ, replyText);
+    } catch (_) {}
+  };
 
   function tryAutoLearnFromGeminiCall(initBody, responseClone) {
     try {
@@ -3772,8 +3782,8 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
     if (toggleBtn) {
       toggleBtn.classList.toggle('is-on', isOnline);
       toggleBtn.innerHTML = isOnline
-        ? '<span class="sticky-gemini-dot"></span>Gemini Online: ચાલુ (ઓફલાઇન કરવા ટૅપ કરો)'
-        : '<span class="sticky-gemini-dot"></span>Offline Mode (Gemini ચાલુ કરવા ટૅપ કરો)';
+        ? '<span class="sticky-gemini-dot"></span>Online AI: ચાલુ (ઓફલાઇન કરવા ટૅપ કરો)'
+        : '<span class="sticky-gemini-dot"></span>Offline Mode (Online AI ચાલુ કરવા ટૅપ કરો)';
     }
 
     if (isOnline && !silent) {
@@ -3902,13 +3912,28 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
     const cleaned = String(rawText || '').replace(/```json|```/gi, '').trim();
     const start = cleaned.indexOf('[');
     const end = cleaned.lastIndexOf(']');
-    if (start < 0 || end <= start) return [];
-    try {
-      const parsed = JSON.parse(cleaned.slice(start, end + 1));
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (_) {
-      return [];
+    if (start >= 0 && end > start) {
+      try {
+        const parsed = JSON.parse(cleaned.slice(start, end + 1));
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      } catch (_) {}
     }
+    const objs = [];
+    const objMatches = cleaned.match(/\{[^{}]*"q"\s*:[\s\S]*?"a"\s*:[\s\S]*?\}/g) || [];
+    objMatches.forEach(s => {
+      try {
+        const o = JSON.parse(s.replace(/,\s*\}/g, '}'));
+        if (o && o.q && o.a) objs.push(o);
+      } catch (_) {}
+    });
+    if (objs.length) return objs;
+    const qaBlocks = cleaned.match(/(?:Q\d*|પ્રશ્ન\s*\d*)\s*[:.-]\s*[^\n]+[\r\n]+(?:A\d*|જવાબ\s*\d*)\s*[:.-]\s*[\s\S]*?(?=(?:[\r\n]+(?:Q\d*|પ્રશ્ન\s*\d*)\s*[:.-])|$)/gi) || [];
+    qaBlocks.forEach(blk => {
+      const qm = blk.match(/(?:Q\d*|પ્રશ્ન\s*\d*)\s*[:.-]\s*([^\n]+)/i);
+      const am = blk.match(/(?:A\d*|જવાબ\s*\d*)\s*[:.-]\s*([\s\S]+)/i);
+      if (qm && am) objs.push({ q: qm[1].trim(), alts: [], keywords: [], a: am[1].trim() });
+    });
+    return objs;
   }
 
   async function buildUltraOfflineBrain(totalCards, statusEl, btnEl) {
@@ -3929,7 +3954,7 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const inp=document.
     const sourceSlice = rawText.slice(0, 18000);
 
     btnEl.disabled = true;
-    const batchSize = 20;
+    const batchSize = 12;
     const batches = Math.ceil(totalCards / batchSize);
     const cards = [];
     const seen = new Set();
@@ -4036,7 +4061,7 @@ ${sourceSlice}`;
     card.className = 'ultra-brain-card';
     card.innerHTML =
       '<div class="ultra-brain-title">⚡ Ultra Offline Brain + Auto-Learn &amp; Clean Filter</div>' +
-      '<div class="ultra-brain-sub">AI થી 60–100 સ્માર્ટ કાર્ડ્સ (ગુજરાતી + હિંગ્લિશ) ટ્રેન કરો, Gemini સાથેની વાતચીત આપમેળે સેવ થશે અને ખોટા/ડુપ્લિકેટ Q&amp;A ઓટોમેટિક સાફ થઈ જશે.</div>' +
+      '<div class="ultra-brain-sub">AI થી 60–100 સ્માર્ટ કાર્ડ્સ (ગુજરાતી + હિંગ્લિશ) ટ્રેન કરો, બધી AI (Gemini / DeepSeek / Groq / OpenRouter) સાથેની વાતચીત આપમેળે સેવ થશે અને ખોટા/ડુપ્લિકેટ Q&amp;A ઓટોમેટિક સાફ થઈ જશે.</div>' +
       '<span id="ultra-brain-count-badge" class="ultra-badge-chip">🧠 ઓટો-લર્નિંગ &amp; ફિલ્ટર સક્રિય</span>' +
       '<div class="ultra-brain-row">' +
         '<select id="ultra-brain-count" class="ai-deep-select">' +
@@ -4297,6 +4322,9 @@ ${sourceSlice}`;
       const data = await res.json();
       const msgObj = data?.choices?.[0]?.message || {};
       const reply = (msgObj.content || msgObj.reasoning_content || '').trim();
+      if (reply && typeof window.__ultraAutoLearn === 'function') {
+        window.__ultraAutoLearn(promptText, reply, cfg.provider);
+      }
       const geminiShaped = {
         candidates: [{
           content: {
